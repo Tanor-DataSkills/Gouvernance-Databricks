@@ -18,6 +18,7 @@ Le consultant doit identifier :
 - Les tables critiques.
 - Les dépendances entre les actifs.
 - Les workspaces autorisés à accéder aux catalogues.
+
 Checklist d'exécution
 Checklist consultant
 0/13
@@ -31,9 +32,13 @@ Identifier les tables sans description
 Identifier les tables sans propriétaire métier déclaré
 Identifier les tables sensibles et critiques
 Rapprocher les tables des jobs de production
-Vérifier les permissions et les accès effectifs
+Vérifier les permissions, groupes et les accès effectifs
+Identifier les Jobs consommant les tables critiques.
+Identifier les éventuelles incohérences DEV/UAT/PROD.
 Produire le registre Excel consolidé
 Faire valider la cartographie par les Data Owners
+
+
 Requêtes SQL – Extraction du patrimoine
 1. Inventaire des catalogues
 
@@ -98,9 +103,12 @@ ORDER BY
     table_schema,
     table_name,
     ordinal_position;
+    
 Ces requêtes utilisent les vues Information Schema. Il faut vérifier les droits de visibilité du compte d'exécution : l'inventaire retourné n'est pas nécessairement exhaustif pour un principal sans droits suffisants.
+
 Exemple de livrable L01
 Données entièrement fictives – extrait du registre de production.
+
 Catalogue
 Schéma
 Table

@@ -1,3 +1,4 @@
+--Objectif : confirmer les conditions techniques d'accès et le périmètre de l'audit.
 --Vérifier qui exécute la requête, dans quel périmètre de gouvernance il se trouve, et s'il possède un rôle d'administration au niveau du compte Databricks
 
 SELECT current_metastore(), current_user(), current_catalog();

@@ -17,7 +17,7 @@ Les données et jobs sont supposés déjà en production : le kit ne crée aucun
 | `databricks.yml` | Databricks Asset Bundle (jobs planifiés) |
 
 ## Ordre d'exécution (en UAT d'abord)
-1. `sql/00_socle.sql`
+**1. `sql/00_socle.sql`** (L'ensemble des scripts d'extraction et des tables intermédiaires/finales de la cartographie sont architecturés pour être persistés dans le schéma prod_governance.registry (via le socle 00_socle.sql)).
 2. `jobs/apply_contracts.py` (commentaires + tags) puis `sql/01_table_definitions.sql`
 3. `policies/01_functions.sql` puis `policies/02_policies.sql` puis `sql/tests/02_abac_recette.sql`
 4. `sql/03_retention.sql` + `retention/retention_policy_seed.sql` (après validation DPO)

@@ -7,7 +7,7 @@ Objectif :
  Check list 2/13: Inventorier les catalogues et leurs bindings workspace
 
 Préalable: Vérifier que les 3 workspaces interrogés appartiennent bien au même metastore Unity Catalog (uc-metastore-france-central) depuis le Console
-Alimentation du livrable : Remplit l'onglet 01_Workspaces_Catalogues (colonnes Environnement, Workspace Azure Databricks, Région Azure, Metastore Unity Catalog, Catalogue UC, Workspaces Autorisés 
+Alimentation du livrable : Le résultat de cette requete permet de remplir manuellement l'onglet 02_Workspaces_Catalogues (colonnes Environnement, Workspace Azure Databricks, Région Azure, Metastore Unity Catalog, Catalogue UC, Workspaces Autorisés 
  et Statut Rattachement) et nourrit les KPI de synthèse (00_Synthese_Executive)
 ======================================================================================================================================================================================================
 Cas d'une entreprise qui use DEV TEST PROD environment

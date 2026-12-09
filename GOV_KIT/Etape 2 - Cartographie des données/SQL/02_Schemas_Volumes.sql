@@ -1,4 +1,14 @@
+/*======================================================================================================================================================================================================
+  Check list 3 & 4a/13                                           Schémas et Volumes Unity Catalog
 
+                                                  Source : system.information_schema.schemata & system.information_schema.volumes
+Objectif : 
+ Check list 3/13: Lister les schemas de chaque catalogue
+ Check list 4a/13: Extraire les volumes
+
+Préalable: Vérifier que les 3 workspaces interrogés appartiennent bien au même metastore Unity Catalog (uc-metastore-france-central) depuis le Console
+Alimentation du livrable : Le résultat de cette requete permet de remplir manuellement l'onglet 03_Schemas_&_Volumes (colonnes ) et nourrit les KPI de synthèse (00_Synthese_Executive)
+======================================================================================================================================================================================================*/
 
 
 SELECT s.catalog_name,

@@ -1,7 +1,7 @@
 /*======================================================================================================================================================================================================
-  Check list 1 & 2/13                                           Workspaces, Metastore et Workspace Bindings
+                                            02_Workspaces_&_Catalogs: Workspaces, Metastore et Workspace Bindings
 
-                                                  Source : system.information_schema.catalogs & system.information_schema.catalog_workspace_bindings
+                                          Source : system.information_schema.catalogs & system.information_schema.catalog_workspace_bindings
 Objectif : 
  Check list 1/13: Lister les trois workspaces et vérifier leur rattachement au metastore 
  Check list 2/13: Inventorier les catalogues et leurs bindings workspace

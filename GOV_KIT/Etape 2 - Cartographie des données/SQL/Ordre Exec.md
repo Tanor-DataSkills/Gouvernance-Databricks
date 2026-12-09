@@ -44,29 +44,29 @@ Extraire via `system.information_schema.schemata` et `volumes` les 14 schémas (
 
 - [ ] **Étape 8 — Extraire les colonnes et types de données :**
 
- Alimenter L01_columns_catalog (05_Colonnes_&_Sensibilité) via system.information_schema.columns avec position ordinale, full_data_type, nullabilité et commentaire.
+ Alimenter `L01_columns_catalog (05_Colonnes_&_Sensibilité)` via `system.information_schema.columns` avec position ordinale, full_data_type, nullabilité et commentaire.
 
 ## Phase 3 : Qualification Métier, Réglementaire, Lignage & Sécurité
 
 - [ ] **Étape 9 — Identifier les propriétaires techniques et métiers :**
 
- Croiser table_owner (groupes Entra ID vs comptes nominatifs user.* ou Service Principals sp-*) avec les Data Owners métiers déclarés (L. Moreau, C. Lefèvre, H. Delacroix, CDO) (04_Tables_&_Vues).
+ Croiser table_owner (groupes Entra ID vs comptes nominatifs user.* ou Service Principals sp-*) avec les Data Owners métiers déclarés (L. Moreau, C. Lefèvre, H. Delacroix, CDO) (** **`04_Tables_&_Vues`**).
 
 - [ ] **Étape 10 — Repérer les tables et colonnes sans description ou sans owner métier :**
 
- Filtrer les actifs à comment vide ou business_owner = 'NON DÉCLARÉ', en ciblant prioritairement les tables à fort impact (04_Tables_&_Vues, 05_Colonnes_&_Sensibilité).
+ Filtrer les actifs à comment vide ou business_owner = 'NON DÉCLARÉ', en ciblant prioritairement les tables à fort impact (**`04_Tables_&_Vues, 05_Colonnes_&_Sensibilité`**).
 
 - [ ] **Étape 11 — Qualifier les tables et colonnes sensibles / critiques :**
 
- Marquer les actifs critiques selon les contraintes RGPD (matricules, identités opérateurs, emails/téléphones/IBAN fournisseurs, VIN, GPS) et IATF 16949 / traçabilité sécurité 15 ans, et renseigner le tag ABAC cible pour le chantier C03 (04_Tables_&_Vues, 05_Colonnes_&_Sensibilité).
+ Marquer les actifs critiques selon les contraintes RGPD (matricules, identités opérateurs, emails/téléphones/IBAN fournisseurs, VIN, GPS) et IATF 16949 / traçabilité sécurité 15 ans, et renseigner le tag ABAC cible pour le chantier C03 (**`04_Tables_&_Vues, 05_Colonnes_&_Sensibilité`**).
 
 - [ ] **Étape 12 — Rapprocher les tables des jobs de production et isoler ceux consommant les tables critiques :**
 
- Croiser system.access.table_lineage et system.lakeflow.jobs sur 30 jours dans L01_lineage_jobs (06_Lineage_&_Jobs_Prod) et projeter via v_impact_tables_critiques les pipelines DLT, Workflows et notebooks ad-hoc (run_as_user_name, volume de runs, export hors UC).
+ Croiser `system.access.table_lineage` et `system.lakeflow.jobs` sur 30 jours dans `L01_lineage_jobs (06_Lineage_&_Jobs_Prod)` et projeter via `v_impact_tables_critiques` les pipelines DLT, Workflows et notebooks ad-hoc (run_as_user_name, volume de runs, export hors UC).
 
 - [ ] **Étape 13 — Auditer les permissions effectives et la parité DEV / UAT / PROD :**
 
- Extraire les privilèges via system.information_schema.*_privileges (07_Permissions_&_Accès) et exécuter la requête comparative inter-environnements (08_Parité_DEV_UAT_PROD) pour détecter les absences de tables, dérives de colonnes ou créations directes en PROD.
+ Extraire les privilèges via `system.information_schema.*_privileges` (**`07_Permissions_&_Accès`**) et exécuter la requête comparative inter-environnements (08_Parité_DEV_UAT_PROD) pour détecter les absences de tables, dérives de colonnes ou créations directes en PROD.
 
 ## Phase 4 : Consolidation, Plan d'Actions & Livraison Officielle
 

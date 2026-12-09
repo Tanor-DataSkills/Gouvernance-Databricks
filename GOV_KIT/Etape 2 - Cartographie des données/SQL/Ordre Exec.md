@@ -95,7 +95,7 @@ Extraire via `system.information_schema.schemata` et `volumes` les 14 schémas (
 
 Même après l'exécution isolée ou automatisée de ces requêtes, certaines colonnes ou onglets ne peuvent pas être remplis de façon fiable par une simple requête SQL :
 
-
+- Les onglets `01_Synthèse_Validation`, `04_Tables_&_Vues` disposent des champs ne se trouvant pas dans Unity catalog(business_owner) qu'il faut saisir et mettre à jour dans Excel.
 
 
 

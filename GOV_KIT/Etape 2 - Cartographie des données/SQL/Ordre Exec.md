@@ -91,6 +91,10 @@ Extraire via `system.information_schema.schemata` et `volumes` les 14 schémas (
  Tenir le comité de validation avec les Data Owners (M. Laurent Moreau, Mme Claire Lefèvre, M. Henri Delacroix), renseigner le statut (VALIDÉ ou VALIDÉ AVEC RÉSERVES) et la date dans 01_Synthèse_Validation, puis archiver le classeur final et le snapshot dans prod_governance.registry.
 
 
+## Ce qui nécessite une saisie manuelle ou une validation humaine
+
+Même après l'exécution isolée ou automatisée de ces requêtes, certaines colonnes ou onglets ne peuvent pas être remplis de façon fiable par une simple requête SQL :
+
 
 
 

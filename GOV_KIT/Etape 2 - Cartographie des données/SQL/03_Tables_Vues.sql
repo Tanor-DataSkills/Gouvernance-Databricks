@@ -1,5 +1,6 @@
 /*=============================================================================================================================================================================================================================
-                                                                 M04 : TABLE AND VIEW INVENTORY
+                                                                 Tables, Vues, Propriétaires, Descriptions, Volumes et Criticité
+Check list 4b, 6, 7, 8 & 9 
 
 Objectif : Cette requête est un classique pour construire un inventaire exhaustif des objets tabulaires (tables et vues) accessibles à l'utilisateur ou au service principal exécutant la requête à travers les catalogues.
 

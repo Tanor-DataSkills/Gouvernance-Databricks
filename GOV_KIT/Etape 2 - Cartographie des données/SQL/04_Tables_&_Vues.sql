@@ -1,5 +1,6 @@
 /*=============================================================================================================================================================================================================================
-                                                                 Tables, Vues, Propriétaires, Descriptions, Volumes et Criticité
+                                                        04_Tables_&_Vues:Tables, Vues, Propriétaires, Descriptions, Volumes et Criticité
+
                                                              Source : system.information_schema.tables
 
 Objectif : 
@@ -14,7 +15,7 @@ Usage en gouvernance Databricks : Elle permet notamment de distinguer : MANAGED 
 
 Il faudra conserver les valeurs réelles retournées par Databricks plutôt que supposer une liste exhaustive de types.
 
-Alimentation du livrable : Requête SQL d'extraction & persistance dans L01_asset_inventory 
+Alimentation du livrable : Requête SQL d'extraction & persistance dans L01_asset_inventory (alimentation Onglet 04_Tables_&_Vues)
 ======================================================================================================================================================================================================*/
 
 INSERT OVERWRITE prod_governance.registry.L01_asset_inventory

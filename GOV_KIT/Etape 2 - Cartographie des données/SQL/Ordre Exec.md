@@ -97,8 +97,9 @@ Même après l'exécution isolée ou automatisée de ces requêtes, certaines co
 
 - Le champ `Data owner` se trouvant dans les onglets `01_Synthèse_Validation` et `04_Tables_&_Vues` disposent des valeurs ne se trouvant pas dans Unity catalog qu'il faut saisir et mettre à jour dans Excel manuellement.
 
+- La qualification fine de la criticité et de la sensibilité dans les onglets(`04_Tables_&_Vues`, `05_Colonnes_&_Sensibilité`) : une règle automatique détecte des motifs évidents (vin, iban, email), mais un steward ou un juriste/RSSI doit confirmer le périmètre exact RGPD et IATF 16949 / traçabilité 15 ans (et éviter les faux positifs ou omissions sur des colonnes mal nommées).Il faut donc une collaboration en amont avec un steward ou un juriste/RSSI pour cadrer le périmètre exact RGPD et IATF 16949(règle de classification des données)
 
-
+- Certains champs d'analyse de l'onglet **`09_Registre_Anomalies`** telsque la rédaction de l'écart (ANO-01 à ANO-08)), de la sévérité et du risque réglementaire est une analyse de gouvernance (éventuellement assistée par un script qui remonte les candidats d'anomalies, mais finalisée manuellement).
 
 # Kit « Gouvernance Azure Databricks » – ETI automobile
 

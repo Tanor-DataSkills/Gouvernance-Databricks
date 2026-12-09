@@ -14,9 +14,7 @@ Usage en gouvernance Databricks : Elle permet notamment de distinguer : MANAGED 
 
 Il faudra conserver les valeurs réelles retournées par Databricks plutôt que supposer une liste exhaustive de types.
 
-ie: v_monthly_revenue et tmp_churn_test sans COMMENT : deux candidats typiques pour une règle de conformité demandant une description métier obligatoire en zone gold ou un nettoyage des objets de test anciens en sandbox.
-
-Écart CREATED vs LAST_ALTERED sur tmp_churn_test : l'objet n'a plus été modifié depuis juin 2025, ce qui signale un probable artefact d'expérimentation à archiver ou supprimer.
+Alimentation du livrable : Requête SQL d'extraction & persistance dans L01_asset_inventory 
 ======================================================================================================================================================================================================*/
 
 INSERT OVERWRITE prod_governance.registry.L01_asset_inventory

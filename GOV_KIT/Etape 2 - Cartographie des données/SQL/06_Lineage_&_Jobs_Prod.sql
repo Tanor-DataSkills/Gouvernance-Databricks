@@ -6,7 +6,7 @@ Objectif :
 Check list 10/13: Rapprocher les tables des jobs de production
 Check list 12/13: Identifier les Jobs consommant les tables critiques
 
-interroge 
+Ce script SQL (orienté Databricks Unity Catalog) alimente une table de gouvernance et de lignage sur 30 jours (L01_lineage_jobs), puis crée une vue (v_impact_tables_critiques) qui isole les flux et jobs touchant les tables sources critiques.
 
 Alimentation du livrable : Requête SQL (alimentation Onglet 06_Lineage_&_Jobs_Prod et création de la vue v_impact_tables_critiques)
 ==============================================================================================================================================================================================*/

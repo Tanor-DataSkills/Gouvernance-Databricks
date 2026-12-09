@@ -1,5 +1,5 @@
 /*======================================================================================================================================================================================================
-  Check list 3 & 4a/13                                           Schémas et Volumes Unity Catalog
+                                                  03_Schemas_&_Volumes: Schémas et Volumes Unity Catalog
 
                                                   Source : system.information_schema.schemata & system.information_schema.volumes
 Objectif : 

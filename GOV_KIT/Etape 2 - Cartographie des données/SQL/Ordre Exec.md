@@ -32,15 +32,15 @@ Contrôler ws-auto-dev (1001001), ws-auto-uat (1002002) et ws-auto-prod (1003003
 
 - [ ] **Étape 5 — Inventorier les catalogues et leurs Workspace Bindings :**
 
-Extraire via system.information_schema.catalogs et catalog_workspace_bindings les catalogues (prod_manufacturing, prod_supply_chain, prod_rd_qualite, prod_governance et leurs équivalents dev_* / uat_*), le type de binding (READ_WRITE / READ_ONLY) et le mode d'isolation (**`02_Workspaces_&_Catalogs`**).
+Extraire via `system.information_schema.catalogs` et `catalog_workspace_bindings` les catalogues (prod_manufacturing, prod_supply_chain, prod_rd_qualite, prod_governance et leurs équivalents dev_* / uat_* ou catalog_name <> '__databricks_internal'), le type de binding (READ_WRITE / READ_ONLY) et le mode d'isolation (**`02_Workspaces_&_Catalogs`**).
 
 - [ ] **Étape 6 — Lister tous les schémas et Volumes UC :**
 
-Extraire via system.information_schema.schemata et volumes les 14 schémas (couches Médaillon Bronze/Silver/Gold et schémas de gouvernance) ainsi que les volumes externes ADLS Gen2 (03_Schemas_&_Volumes).
+Extraire via `system.information_schema.schemata` et `volumes` les 14 schémas (couches Médaillon Bronze/Silver/Gold et schémas de gouvernance) ainsi que les volumes externes ADLS Gen2 (**`03_Schemas_&_Volumes`**).
 
 - [ ] **Étape 7 — Extraire les tables, vues, volumes et dates de modification :**
 
- Alimenter L01_asset_inventory (04_Tables_&_Vues) via system.information_schema.tables, puis enrichir avec DESCRIBE DETAIL et le Delta Log pour obtenir la volumétrie en Go, le nombre de lignes estimées, le format (DELTA / PARQUET) et last_altered.
+ Alimenter `L01_asset_inventory (04_Tables_&_Vues)` via `system.information_schema.tables`, puis enrichir avec DESCRIBE DETAIL et le Delta Log pour obtenir la volumétrie en Go, le nombre de lignes estimées, le format (DELTA / PARQUET) et last_altered.
 
 - [ ] **Étape 8 — Extraire les colonnes et types de données :**
 

@@ -1,3 +1,4 @@
+                       -- Lignage, permissions & parité (02_lineage_permissions_parite_c01.sql) :
 -- 02_lineage_permissions_parite_c01.sql : lignage/jobs, permissions et parité DEV/UAT/PROD
 
 -- 1. Lignage & Jobs avec rattachement Data Owner via LEFT JOIN ref_data_owners

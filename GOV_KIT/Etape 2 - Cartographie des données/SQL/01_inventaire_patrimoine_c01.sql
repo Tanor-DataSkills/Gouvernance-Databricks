@@ -1,3 +1,4 @@
+                                 --Inventaire patrimoine & Data Owners
 -- 01_inventaire_patrimoine_c01.sql : extraction technique + LEFT JOIN référentiels humains
 
 -- 1. Workspaces & Catalog Bindings (LEFT JOIN ref_workspaces)

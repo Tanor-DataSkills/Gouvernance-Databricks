@@ -4,6 +4,7 @@
 -- et une action peut passer de A_LANCER à TERMINE.
  -- Mise à jour ciblée (UPDATE ou MERGE piloté par une table/fichier de mise à jour) : lorsqu'une valeur change (ex. signature d'un Data Owner, changement de statut d'une anomalie 
 -- ou d'une action), on exécute un UPDATE ciblé sur la clé primaire en renseignant systématiquement updated_by = current_user() et updated_at = current_timestamp()
+-- Les vues d'export (v_synthese_domaine_c01, v_anomalies_et_actions_c01) reflètent immédiatement ces mises à jour pour la génération du classeur Excel ou des reportings
 
 -- A. Enregistrer la validation d'un Data Owner après le comité C01
 -- Lors des reunions si un Data owner confirme(valide) les résultats de la cartographie(01_Synthèse_Validation)on fait update de prod_governance.registry.ref_data_owners

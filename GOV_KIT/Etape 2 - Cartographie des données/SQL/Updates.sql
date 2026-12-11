@@ -1,3 +1,4 @@
+-- Après chaque point - Mise à jour des status de validation - des status des anomalies - des status des actions faites
 -- Les tables de référence (ref_workspaces, ref_data_owners, ref_anomalies_registre, ref_plan_actions dans prod_governance.registry) sont conçues pour évoluer dans le temps. 
 -- Une table de référence n'est pas figée : un Data Owner peut changer de poste ou valider un périmètre, un nouveau workspace peut être rattaché, une anomalie peut passer de OUVERT à CLOS, 
 -- et une action peut passer de A_LANCER à TERMINE.
@@ -15,6 +16,8 @@ SET validation_status = 'VALIDE',
 WHERE owner_rule_id = 'OWN-01';
 
 -- B. Passer une anomalie en cours ou close après remédiation
+-- Des lors qu'une anomalie a été corrigé il faut necessaire enregistrer l'iinformation dans la table prod_governance.registry.ref_anomalies_registre
+
 UPDATE prod_governance.registry.ref_anomalies_registre
 SET status        = 'CLOS',
     analyst_notes = CONCAT(COALESCE(analyst_notes, ''), ' | Privilège SELECT account users révoqué le 2026-12-11.'),

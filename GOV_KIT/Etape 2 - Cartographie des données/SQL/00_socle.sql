@@ -1,7 +1,8 @@
 /*==========================================================================================================================================================================================================================
                                                                   sql_c01/00_socle
 
--- 00_socle.sql : catalogue de gouvernance, schémas, droits et référentiels humains C01. Idempotent.
+00_socle.sql : catalogue de gouvernance, schémas, droits et référentiels humains C01. Idempotent.
+00_socle.sql est un script d'infrastructure/socle (souvent déployé une fois ou via un pipeline socle), alors que la vie des référentiels est opérationnelle et continue.
 -- Pré-requis hors SQL (admin compte) : activer les system schemas access, lakeflow, query, compute
 -- via l'API "system schemas" du metastore (région France Central).
 ==========================================================================================================================================================================================================================*/
@@ -107,13 +108,32 @@ COMMENT 'Plan d actions humain et suivi d avancement des recommandations C01';
 /*=================================================================================================================================================================================================================
                                                 ALIMENTATION IDEMPOTENTE DES RÉFÉRENTIELS (MERGE INTO)
 OBJECTIFS:
- Alimenter les 4 tables de référentiel / suivi humain (ref_workspaces, ref_data_owners, ref_anomalies_registre, ref_plan_actions) dans prod_governance.registry (en utilisant MERGE INTO)
-MERGE INTO (Idempotence) : Pas de problème de doublons sur  les saisies humaines lors des mises à jour.
-         L'instruction SQL MERGE INTO (souvent appelée Upsert pour Update + Insert) permet de synchroniser une table cible avec une table source en une seule opération atomique, garantissant ainsi l'idempotence du traitement.
-         Elle compare les lignes de la source et de la cible sur la base d'une condition de jointure (généralement une clé primaire ou métier), puis exécute l'action appropriée :
-            • Si la ligne correspond (WHEN MATCHED) : elle met à jour (UPDATE) ou supprime (DELETE) l'enregistrement existant.
-            • Si la ligne n'existe pas dans la cible (WHEN NOT MATCHED) : elle insère (INSERT) le nouvel enregistrement.
  ! Ces valeurs doivent etre adapter selon le contexte de l'entreprise
+
+- 00_socle.sql est un script d'infrastructure/socle (souvent déployé une fois ou via un pipeline socle), alors que la vie des référentiels est opérationnelle et continue.
+- Pas d'écrasement accidentel : en passant par des requêtes ciblées (INSERT pour du nouveau, UPDATE pour du changement) et en renseignant updated_by = current_user() et updated_at = current_timestamp(), 
+vous gardez un historique propre (DESCRIBE HISTORY) sans risquer de réinitialiser les autres lignes.
+- Possibilité d'ajouter la nouvelle clé dans le MERGE d'init (optionnel) : si vous mettez aussi la nouvelle entrée dans le script d'initialisation, faites-le uniquement en WHEN NOT MATCHED THEN INSERT 
+afin qu'une future réexécution sur un nouvel environnement ne l'oublie pas, tout en ne touchant pas aux lignes déjà modifiées.
+                                                       MISE A JOUR: 
+ATTENTION:          Les modifications de l'alimentation ne se font pas directement dans ce fichier 00_socle
+L'initialisation / le script de démarrage contient souvent des valeurs par défaut (par exemple : validation_status = 'EN_ATTENTE_VALIDATION', validation_date = NULL, status = 'OUVERT', status = 'A_LANCER').
+Après une première initialisation (saisie initiale des valeurs) tous les changements sur les tables registry seront faits par un UPDATE(Updates.sql ou validation.sql) généralement après chaque réunion et validation des métiers.
+La vie réelle du projet apporte des modifications humaines (par exemple : M. Laurent Moreau valide OWN-01 le 2026-12-11, ou l'anomalie ANO-01 passe à CLOS après révocation des droits).
+Si après reunion et execution du fichier validation.sql quelqu'un réexecute l'alimentation des tables registry avec des INSERT OVERWRITE ou MERGE AVEC MATCHED alors 
+les validation seront écrasées si certaines conditions sont pas respectées.
+
+A EVITER: Les ecrasements
+
+         INSERT OVERWRITE --> MAUVAIS À NE JAMAIS FAIRE sur une table de référence : Il écrase toute la table et remet validation_status à 'EN_ATTENTE_VALIDATION' 
+         WHEN MERGE AVEC MATCHED --> MAUVAIS À NE JAMAIS FAIRE sur une table de référence : dès qu'une ligne correspond (OWN-01), elle écrase la validation et la date saisies
+
+A FAIRE: MERGE avec WHEN NOT MATCHED pour les nouvelles lignes + UPDATE pour les changements sur les lignes de tables registry deja existantes
+confert le fichier updates.sql.
+
+          NOT MATCHED THEN INSERT --> BON : n'ajoute que les nouvelles règles absentes, sans toucher aux lignes déjà modifiées(Au cas où on aurait un sizième Data owners('OWN-06') ou une énième anomalie(AN
+          UPDATE------------------------> BON : pour enregistrer une décision humaine, on fait un UPDATE ciblé
+
 =================================================================================================================================================================================================================*/
 
 MERGE INTO prod_governance.registry.ref_workspaces AS tgt

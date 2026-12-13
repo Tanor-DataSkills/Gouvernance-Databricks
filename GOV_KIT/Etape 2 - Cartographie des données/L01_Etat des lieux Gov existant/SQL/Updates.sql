@@ -37,8 +37,45 @@ Nouvelle action corrective associée (ref_plan_actions) : vous insérez la nouve
 
 Ci-dessous des exemples types de requetes réutilisables selon contexte pour mettre à jour les tables registry.
 ======================================================================================================================================================================================================--*/ 
+--- A. Déclarer un nouvel incident / anomalie (`ref_anomalies_registre`)
 
---- A. Ajouter un nouveau Data Owner (ref_data_owners)
+-- 1. Vérifier que la detection_key existe bien dans le catalogue
+SELECT detection_key, governance_category, default_severity, anomaly_type_label, recommended_action
+FROM prod_governance.registry.ref_catalogue_anomalies
+WHERE detection_key = 'ANO_DIRECT_USER_GRANT';
+
+-- 2. Déclarer la nouvelle anomalie de manière idempotente
+MERGE INTO prod_governance.registry.ref_anomalies_registre AS tgt
+USING (
+    SELECT 'ANO-09'                                              AS anomaly_id,
+           'ANO_DIRECT_USER_GRANT'                               AS detection_key,
+           CAST(NULL AS STRING)                                  AS severity,              -- hérite de default_severity si NULL
+           CAST(NULL AS STRING)                                  AS governance_category, -- hérite du catalogue si NULL
+           'prod_supply_chain.silver_logistique.flux_lots_composants' AS impacted_asset,
+           'Accès SELECT accordé directement à un compte nominatif plutôt qu à un groupe SCIM.' AS gap_description,
+           CAST(NULL AS STRING)                                  AS regulatory_risk,     -- hérite de primary_risk si NULL
+           CAST(NULL AS STRING)                                  AS remediation_workstream,
+           'Admin UC'                                            AS action_owner,
+           'OUVERT'                                              AS status,
+           'Constaté lors de l audit des droits sur silver_logistique le 2026-12-13.' AS analyst_notes
+) AS src
+ON tgt.anomaly_id = src.anomaly_id
+WHEN NOT MATCHED THEN INSERT (
+    anomaly_id, detection_key, severity, governance_category,
+    impacted_asset, gap_description, regulatory_risk, remediation_workstream,
+    action_owner, status, analyst_notes, updated_by, updated_at
+) VALUES (
+    src.anomaly_id, src.detection_key, src.severity, src.governance_category,
+    src.impacted_asset, src.gap_description, src.regulatory_risk, src.remediation_workstream,
+    src.action_owner, src.status, src.analyst_notes, current_user(), current_timestamp()
+);
+
+-- 3. Contrôler le rendu consolidé dans la vue d'export
+SELECT *
+FROM prod_governance.registry.v_anomalies_et_actions_c01
+WHERE anomaly_id = 'ANO-09';
+
+--- B. Ajouter un nouveau Data Owner (ref_data_owners)
   
 INSERT INTO prod_governance.registry.ref_data_owners
 (
@@ -59,32 +96,6 @@ VALUES
     'IATF_16949_15Y / RGPD',
     'EN_ATTENTE_VALIDATION',
     NULL,
-    current_user(),
-    current_timestamp()
-);
-
---- B. Déclarer un nouvel incident / anomalie (`ref_anomalies_registre`)
-
-INSERT INTO prod_governance.registry.ref_anomalies_registre
-(
-    anomaly_id, detection_key, severity, governance_category,
-    impacted_asset, gap_description, regulatory_risk,
-    remediation_workstream, action_owner, status,
-    analyst_notes, updated_by, updated_at
-)
-VALUES
-(
-    'ANO-09',
-    'ANO_INCIDENT_EXTRACTION',
-    'CRITIQUE',
-    'Qualité & Disponibilité Données',
-    'prod_manufacturing.bronze_mes.raw_plc_telemetry',
-    'Arrêt de remontée télémétrie automates sur le site de Douai pendant 3h suite à coupure flux MES.',
-    'Perte de traçabilité horaire ligne et impact calcul OEE journalier.',
-    'C01 / C05',
-    'Lead Data Engineer',
-    'OUVERT',
-    'Incident constaté le 2026-12-11 ; rejeu des lots en cours.',
     current_user(),
     current_timestamp()
 );

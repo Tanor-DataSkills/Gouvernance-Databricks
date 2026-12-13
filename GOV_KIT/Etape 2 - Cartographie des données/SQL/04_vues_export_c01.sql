@@ -11,13 +11,16 @@ WITH cat_owners AS (
     SELECT catalog_name, 
            MAX(business_domain) AS business_domain, 
            MAX(data_owner_name) AS data_owner_name,
-           MAX(data_owner_role) AS data_owner_role, MAX(validation_status) AS validation_status, MAX(validation_date) AS validation_date
+           MAX(data_owner_role) AS data_owner_role, 
+           MAX(validation_status) AS validation_status, 
+           MAX(validation_date) AS validation_date
     FROM prod_governance.registry.ref_data_owners
     WHERE schema_name IS NULL AND table_name IS NULL
     GROUP BY catalog_name
 ),
 inv_stats AS (
-    SELECT catalog_name, COUNT(DISTINCT schema_name) AS nb_schemas, COUNT(*) AS nb_tables_vues,
+    SELECT catalog_name, COUNT(DISTINCT schema_name) AS nb_schemas, 
+           COUNT(*) AS nb_tables_vues,
            SUM(CASE WHEN criticality_level LIKE 'CRITIQUE%' THEN 1 ELSE 0 END) AS nb_tables_critiques
     FROM prod_governance.registry.L01_asset_inventory
     GROUP BY catalog_name

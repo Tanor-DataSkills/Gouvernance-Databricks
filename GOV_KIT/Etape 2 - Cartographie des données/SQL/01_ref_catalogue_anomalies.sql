@@ -4,6 +4,7 @@
 -- Contexte : ETI Industrielle Automobile (RGPD, IATF 16949, Multi-workspaces)
 -- Catalogue cible : prod_governance.registry
 -- Idempotent (CREATE TABLE IF NOT EXISTS + MERGE INTO WHEN NOT MATCHED)
+-- Ordre d'exécution : 2/5
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS prod_governance.registry.ref_catalogue_anomalies (

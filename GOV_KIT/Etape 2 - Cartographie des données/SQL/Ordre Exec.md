@@ -1,126 +1,73 @@
-Voici la checklist pas à pas mise à jour jusqu'à la livraison de L01 – Data Asset Inventory (Chantier C01), intégrant les référentiels humains (ref_*), la lecture directe des tables système (system.access.table_lineage et system.lakeflow.jobs).  
+Voici la checklist opérationnelle mise à jour pour le **livrable L01 – Data Asset Inventory (Chantier C01)**, intégrant l'ensemble des éléments actés : le socle 00_socle.sql avec les 4 tables de référentiel humain alimentées par MERGE INTO (sans L01_lineage_jobs), les jointures LEFT JOIN dans les requêtes d'extraction et vues d'export, l'évolution non destructive des référentiels dans le temps (UPDATE + Delta Time Travel), le support de validation des Data Owners et la génération du classeur Excel consolidé.
 
-## Phase 1 : Socle prod_governance & Référentiels Humains (00_socle.sql)
+# Phase 1 : Prérequis, Socle & Référentiels Humains (00_socle.sql)
 
 **Étape 1 — Activer les System Schemas au niveau du Metastore :** 
 
-Faire activer access, lakeflow, query et compute sur uc-metastore-france-central via l'API system schemas par l'Administrateur de Compte.
+Faire activer par l'Administrateur de Compte les schémas access, lakeflow, query et compute sur le metastore (région France Central).
 
-**Étape 2 — Exécuter 00_socle.sql (sans table L01_lineage_jobs) :**
+**Étape 2 — Exécuter `00_socle.sql` (catalogue, schémas, droits & tables de référence) :** 
 
-Créer prod_governance, les 5 schémas (registry, abac, audit, lineage, sharing), les droits de base, ainsi que les 4 tables de référentiel humain (ref_workspaces, ref_data_owners, ref_anomalies_registre, ref_plan_actions) alimentées par MERGE INTO
+Créer prod_governance et les 5 schémas (registry, abac, audit, lineage, sharing), appliquer les GRANT de base, créer les 4 tables de référentiel humain (ref_workspaces, ref_data_owners, ref_anomalies_registre, ref_plan_actions) sans L01_lineage_jobs, et les alimenter de manière idempotente via MERGE INTO (WHEN NOT MATCHED THEN INSERT).
 
-**Étape 3 — Compléter ou ajuster les référentiels humains initiaux :**
+**Étape 3 — Sécuriser l'évolution des référentiels dans le temps :** 
 
-Vérifier les correspondances workspace_id, les Data Owners métiers (M. Laurent Moreau, Mme Claire Lefèvre, M. Henri Delacroix, CDO), les anomalies (ANO-01 à ANO-08) et les actions (ACT-01 à ACT-08) dans les tables ref_* afin d'éviter toute ressaisie lors des runs suivants   
+Vérifier que les droits d'écriture sont limités aux rôles appropriés (GRP_DBX_ADMIN_UC / GRP_DBX_STEWARDS_PROD), que les jobs d'extraction ne réécrasent pas les saisies humaines, et que DESCRIBE HISTORY permet de tracer chaque mise à jour (updated_by, updated_at).  
 
-## Phase 2 : Extraction Technique & Résolution par LEFT JOIN (01_inventaire_patrimoine_c01.sql)
+# Phase 2 : Extraction Technique & Jointures avec les Référentiels (01 & 02)
 
-**Étape 4 — Contrôler les 3 Workspaces et leurs Bindings :**
+**Étape 4 — Vérifier les 3 Workspaces & leurs bindings (`01_inventaire_patrimoine_c01.sql`) :** 
 
-Exécuter la requête sur catalogs + catalog_workspace_bindings avec LEFT JOIN ref_workspaces pour vérifier ws-auto-dev (1001001), ws-auto-uat (1002002) et ws-auto-prod (1003003)
+Contrôler ws-auto-dev, ws-auto-uat et ws-auto-prod rattachés au metastore, et enrichir les bindings avec LEFT JOIN ref_workspaces pour repérer les bindings non conformes (ex. prod_manufacturing en READ_ONLY sur ws-auto-uat).  
 
-**Étape 5 — Inventorier les schémas et Volumes UC :**
+**Étape 5 — Lister les schémas et volumes UC (`01_inventaire_patrimoine_c01.sql`) :** 
 
-Exécuter la requête sur schemata + volumes avec LEFT JOIN ref_data_owners pour cartographier les couches Médaillon (bronze_*, silver_*, gold_*), les schémas de gouvernance et les volumes externes ADLS Gen2
+Extraire les schémas des couches Médaillon (bronze_*, silver_*, gold_*) et de gouvernance ainsi que les volumes UC, en rattachant le Data Owner via LEFT JOIN ref_data_owners.   
 
-**Étape 6 — Extraire les tables, vues et métriques dans L01_asset_inventory :**
+**Étape 6 — Extraire les tables, vues, métriques et résoudre les Data Owners (`01_inventaire_patrimoine_c01.sql`) :** 
 
-Alimenter prod_governance.registry.L01_asset_inventory via system.information_schema.tables et LEFT JOIN vers ref_data_owners (résolution table > schema > catalog), puis enrichir la volumétrie (size_gb, estimated_rows) via DESCRIBE DETAIL et le Delta Log
+Alimenter **`prod_governance.registry.L01_asset_inventory`** avec les tables/vues, formats, propriétaires UC, commentaires, volumétries/lignes et dates de modification, en résolvant le Data Owner métier, le périmètre réglementaire et le statut de validation par LEFT JOIN ref_data_owners (table > schema > catalog).   
 
-**Étape 7 — Identifier les écarts de propriété, description et criticité :**
+**Étape 7 — Extraire les colonnes et pré-classifier la sensibilité (`01_inventaire_patrimoine_c01.sql`) :** 
 
-Repérer les tables sans commentaire (comment vide), sans Data Owner déclaré (NON DÉCLARÉ), détenues par un compte nominatif (user.*) ou en format legacy (PARQUET), et qualifier la criticité RGPD / IATF 16949
+Lister les colonnes et types UC tout en repérant les champs PII / RGPD, les champs IATF 16949 / traçabilité 15 ans et les clés de cloisonnement (code_usine).   
 
-**Étape 8 — Extraire les colonnes et pré-classifier la sensibilité :**
+**Étape 8 — Rapprocher le lignage et les jobs de production (`02_lineage_permissions_parite_c01.sql`) :** 
 
-Exécuter la requête sur system.information_schema.columns pour lister les colonnes, types, nullabilité et détecter les champs PII (matricule, nom_prenom, email, telephone, iban, vin, gps), sécurité IATF 16949 et clés RLS (code_usine)
+Interroger **`system.access.table_lineage`** joint à **`system.lakeflow.jobs`** (sur 30 jours) et à **`ref_data_owners`** via LEFT JOIN pour identifier les jobs consommant les tables critiques, les exécutions sous identité nominative (user.*) et les exports hors UC.   
 
-## Phase 3 : Lignage Direct, Permissions & Parité DEV/UAT/PROD (02_lineage_permissions_parite_c01.sql)
+**Étape 9 — Auditer les permissions effectives et la parité DEV / UAT / PROD (`02_lineage_permissions_parite_c01.sql`) :** 
 
-**Étape 9 — Rapprocher les tables et les jobs via les tables système :**
+Extraire les privilèges (catalog_privileges, schema_privileges, table_privileges) et exécuter la requête comparative DEV / UAT / PROD afin de détecter les tables manquantes, dérives de colonnes ou créations directes en production.   
 
-Exécuter directement la jointure entre system.access.table_lineage et system.lakeflow.jobs (sur 30 jours) avec LEFT JOIN ref_data_owners, sans passer par L01_lineage_jobs, afin d'identifier les jobs consommant les tables critiques, les exécutions sous identité humaine (user.*) et les exports hors UC
+# Phase 3 : Consolidation, Vues d'Export & Mise à Jour des Saisies Humaines
 
-**Étape 10 — Auditer les permissions effectives Unity Catalog :**
+**Étape 10 — Déployer les vues d'export et d'impact (`03_vues_export_c01.sql`) :** 
 
-Extraire les droits via catalog_privileges, schema_privileges et table_privileges pour contrôler l'application du moindre privilège par groupe Entra ID (GRP_DBX_*) et détecter les accès trop larges (account users) ou nominatifs
+Créer ou mettre à jour **`v_synthese_domaine_c01`**, **`v_anomalies_et_actions_c01`** et **`v_impact_tables_critiques`** à l'aide de LEFT JOIN vers les référentiels (**`ref_data_owners`**, **`ref_anomalies_registre`**, **`ref_plan_actions`**) et les tables d'inventaire/lignage.   
 
-**Étape 11 — Vérifier la parité structurelle DEV / UAT / PROD :**
+**Étape 11 — Qualifier les anomalies et le plan d'actions dans les tables ref_ :** 
 
-Exécuter la requête comparative sur system.information_schema.tables pour isoler les tables absentes en DEV/UAT, créées directement en PROD ou présentant une dérive de schéma
+Renseigner ou mettre à jour **`ref_anomalies_registre`** et **`ref_plan_actions`** avec la sévérité, les risques RGPD / IATF 16949, les priorités (P0 à P3), les commandes SQL/livrables, les responsables, les échéances et les notes d'analyse.   
 
-## Phase 4 : Vues d'Export, Classeur Excel, Remédiation P0 & Validation (03_vues_export_c01.sql)
+**Étape 12 — Générer / mettre à jour le classeur Excel consolidé (L01_Data_Asset_Inventory_Gouvernance_UC_Auto_v2.xlsx) :**
 
-**Étape 12 — Déployer et interroger les vues consolidées (03_vues_export_c01.sql) **
+Rafraîchir les onglets (01 à 11) à partir des requêtes et vues, avec la requête affichée sur chaque onglet, la mise en gras/couleur des cellules clés et la documentation des référentiels dans 11_Référentiels_Humains.   
 
-Créer/mettre à jour v_synthese_domaine_c01, v_anomalies_et_actions_c01 et v_impact_tables_critiques (en veillant à ce que v_impact_tables_critiques interroge L01_asset_inventory joint à system.access.table_lineage et system.lakeflow.jobs)   
+# Phase 4 : Remédiations P0, Comité Data Owners & Clôture L01
 
-**Étape 13 — Alimenter et vérifier le classeur Excel consolidé :**
+**Étape 13 — Exécuter les actions correctives P0 immédiates :** 
 
-Mettre à jour les onglets du classeur (L01_Data_Asset_Inventory_Gouvernance_UC_Auto_v2.xlsx), vérifier que chaque onglet affiche sa requête source, que les cellules critiques et anomalies sont mises en gras et en couleur, et que les saisies humaines restent isolées dans les tables ref_*   
+Traiter en priorité ACT-01 (révocation de SELECT à account users sur prod_manufacturing.bronze_mes) et ACT-02 (suppression du binding READ_ONLY de ws-auto-uat vers prod_manufacturing).   
 
-**Étape 14 — Exécuter les actions correctives immédiates P0 (ACT-01 et ACT-02) :**
+**Étape 14 — Animer la revue de validation avec le support Data Owners :** 
 
-Révoquer SELECT sur prod_manufacturing.bronze_mes pour account users et retirer le workspace binding READ_ONLY de ws-auto-uat vers prod_manufacturing, puis mettre à jour le statut dans ref_plan_actions et ref_anomalies_registre   
+Présenter la synthèse chiffrée, les tables critiques et les écarts à M. Laurent Moreau (prod_manufacturing), Mme Claire Lefèvre (prod_supply_chain) et M. Henri Delacroix (prod_rd_qualite et silver_qualite), puis recueillir leurs décisions (VALIDE, VALIDE_AVEC_RESERVES ou EN_ATTENTE) et réserves.   
 
-**Étape 15 — Faire valider la cartographie par les Data Owners & archiver la livraison :**
+**Étape 15 — Enregistrer les validations et mettre à jour les statuts via UPDATE :** 
 
-Présenter les résultats aux Data Owners métiers, enregistrer leur décision (VALIDE ou VALIDE_AVEC_RESERVES) et la date dans ref_data_owners / 01_Synthèse_Validation, puis archiver le livrable final L01   
+Mettre à jour **`ref_data_owners`** (validation_status, validation_date, updated_by, updated_at), ainsi que **`ref_anomalies_registre`** et **`ref_plan_actions`** pour les éléments traités, sans réécraser les saisies existantes.   
 
+**Étape 16 — Archiver la livraison L01 et préparer le suivi continu :** 
 
-## Ordre d'exécution recommandé des scripts SQL
-
-**`00_socle.sql` :** initialise le catalogue prod_governance, les schémas, les droits et les 4 tables de référentiel humain.
-
-**`01_inventaire_patrimoine_c01.sql` :** extrait les bindings workspaces (LEFT JOIN ref_workspaces), schémas/volumes (LEFT JOIN ref_data_owners), tables/vues (LEFT JOIN resolved_owners vers ref_data_owners) et colonnes.
-
-**`02_lineage_permissions_parite_c01.sql` :** calcule le lignage et les jobs (LEFT JOIN ref_data_owners), les privilèges effectifs et les écarts de parité DEV / UAT / PROD.
-
-**`03_vues_export_c01.sql` :** crée les vues 
-
-- [ ] `v_synthese_domaine_c01`,
-- [ ] `v_anomalies_et_actions_c01` 
-- [ ] `v_impact_tables_critiques` prêtes pour l'export ou la mise à jour du classeur Excel.
-
-
-
-# Kit « Gouvernance Azure Databricks » – ETI automobile
-
-Repo *governance-as-code* pour 1 metastore Unity Catalog (France Central) et 3 workspaces (dev / uat / prod).
-Les données et jobs sont supposés déjà en production : le kit ne crée aucune donnée métier.
-
-## Arborescence
-| Dossier | Contenu |
-|---|---|
-| `docs/` | Taxonomie de tags, référentiel, plan d'action, runbooks, templates de livrables |
-| `sql/` | Scripts numérotés 00 à 06 (un par module) + tests de recette |
-| `tables/` | Contrats de table YAML (source de vérité des COMMENT / tags) |
-| `policies/` | Fonctions et policies ABAC, avec rollback |
-| `retention/` | Seed de la matrice de rétention (À VALIDER DPO) |
-| `jobs/` | Jobs Python (snapshot DDL, contrats, purge, archivage audit, propagation PII) |
-| `dashboards/` | Requêtes d'audit, de lineage et d'alertes |
-| `ci/` | Pipeline Azure DevOps dev → uat → prod |
-| `databricks.yml` | Databricks Asset Bundle (jobs planifiés) |
-
-## Ordre d'exécution (en UAT d'abord)
-**1. `sql/00_socle.sql`** (L'ensemble des scripts d'extraction et des tables intermédiaires/finales de la cartographie sont architecturés pour être persistés dans le schéma prod_governance.registry (via le socle 00_socle.sql)).
-
-2. `jobs/apply_contracts.py` (commentaires + tags) puis `sql/01_table_definitions.sql`
-
-3. `policies/01_functions.sql` puis `policies/02_policies.sql` puis `sql/tests/02_abac_recette.sql`
-
-4. `sql/03_retention.sql` + `retention/retention_policy_seed.sql` (après validation DPO)
-
-5. `sql/04_lineage.sql`, `sql/05_audit.sql`
-
-6. `sql/06_delta_sharing.sql`
-
-## Remplacements avant usage
-`<ID_WS_PROD>`, `<ID_WS_UAT>`, `<URL_WS_*>`, `<SERVICE_CONNECTION>` sont à renseigner.
-Les durées de rétention sont des **hypothèses À VALIDER** par le DPO et le juridique.
-
-## Points à vérifier dans la doc Databricks (fonctionnalités évolutives)
-- ABAC, tags gouvernés : syntaxe `CREATE POLICY` et prérequis de compute.
-- `WITH RECURSIVE`, `current_recipient()` dans les vues partagées, lineage externe.
-- Schémas `system.access.*` activés au niveau metastore.
+Archiver le classeur Excel validé, vérifier les vues **`v_synthese_domaine_c01`** et **`v_anomalies_et_actions_c01`**, planifier les mises à jour périodiques des référentiels et engager le chantier C02.

@@ -19,7 +19,8 @@ WITH cat_owners AS (
     GROUP BY catalog_name
 ),
 inv_stats AS (
-    SELECT catalog_name, COUNT(DISTINCT schema_name) AS nb_schemas, 
+    SELECT catalog_name, 
+           COUNT(DISTINCT schema_name) AS nb_schemas, 
            COUNT(*) AS nb_tables_vues,
            SUM(CASE WHEN criticality_level LIKE 'CRITIQUE%' THEN 1 ELSE 0 END) AS nb_tables_critiques
     FROM prod_governance.registry.L01_asset_inventory

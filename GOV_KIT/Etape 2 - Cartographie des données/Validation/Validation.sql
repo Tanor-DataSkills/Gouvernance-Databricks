@@ -10,4 +10,4 @@ WHERE owner_rule_id IN ('OWN-01', 'OWN-02', 'OWN-03', 'OWN-04');
 SELECT *
 FROM prod_governance.registry.v_synthese_domaine_c01
 ORDER BY catalogue_uc;
-```[cite: 1, 4]
+

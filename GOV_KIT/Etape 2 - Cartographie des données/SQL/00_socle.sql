@@ -135,7 +135,7 @@ confert le fichier updates.sql.
           UPDATE------------------------> BON : pour enregistrer une décision humaine, on fait un UPDATE ciblé
 
 =================================================================================================================================================================================================================*/
-
+-- Liste des workspace obtenue depuis Account databricks
 MERGE INTO prod_governance.registry.ref_workspaces AS tgt
 USING (
     SELECT 1001001 AS workspace_id, 'ws-auto-dev'  AS workspace_name, 'DEV'  AS environment, 'France Central' AS metastore_region, 'DEV_ONLY'           AS expected_binding_policy

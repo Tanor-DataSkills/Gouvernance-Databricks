@@ -1,5 +1,6 @@
                        -- Lignage, permissions & parité (02_lineage_permissions_parite_c01.sql) :
--- 02_lineage_permissions_parite_c01.sql : lignage/jobs, permissions et parité DEV/UAT/PROD
+-- 03_lineage_permissions_parite_c01.sql : lignage/jobs, permissions et parité DEV/UAT/PROD
+-- Ordre d'exécution : 4/5
 
 -- 1. Lignage & Jobs avec rattachement Data Owner via LEFT JOIN ref_data_owners
 SELECT current_date() AS snapshot_date,

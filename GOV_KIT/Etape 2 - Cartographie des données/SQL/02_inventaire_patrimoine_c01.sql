@@ -1,6 +1,6 @@
                                  --Inventaire patrimoine & Data Owners
--- 01_inventaire_patrimoine_c01.sql : extraction technique + LEFT JOIN référentiels humains
-
+-- 02_inventaire_patrimoine_c01.sql : extraction technique + LEFT JOIN référentiels humains
+--Ordre d'exécution : 3/5
 -- 1. Workspaces & Catalog Bindings (LEFT JOIN ref_workspaces)
 SELECT c.catalog_name,
        c.catalog_owner,

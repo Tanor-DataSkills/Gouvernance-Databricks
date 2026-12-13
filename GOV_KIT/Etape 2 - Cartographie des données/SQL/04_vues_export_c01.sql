@@ -1,7 +1,4 @@
 
-
-
-
 -- sql_c01_v3/04_vues_export_c01
 -- 03_vues_export_c01.sql (v3) : vues consolidées avec LEFT JOIN vers ref_catalogue_anomalies & référentiels humains
 -- Ordre d'exécution : 5/5

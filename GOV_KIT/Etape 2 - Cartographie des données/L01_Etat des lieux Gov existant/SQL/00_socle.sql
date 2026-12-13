@@ -77,6 +77,8 @@ CREATE TABLE IF NOT EXISTS prod_governance.registry.ref_anomalies_registre (
     anomaly_id STRING NOT NULL,
     detection_key STRING,
     severity STRING,
+    Anomalie STRING, 
+    Qualification STRING,
     governance_category STRING,
     impacted_asset STRING,
     gap_description STRING,
@@ -182,53 +184,77 @@ WHEN NOT MATCHED THEN INSERT (
 
 MERGE INTO prod_governance.registry.ref_anomalies_registre AS tgt
 USING (
-    SELECT 'ANO-01' AS anomaly_id, 'ANO_PUBLIC_SELECT' AS detection_key, 'CRITIQUE' AS severity, 'Permissions & RGPD' AS governance_category,
+    SELECT 'ANO-01' AS anomaly_id, 'ANO_PUBLIC_SELECT' AS detection_key, 'CRITIQUE' AS severity,
+           'ANO-01 – Permissions excessives sur les données personnelles' AS Anomalie,
+           "ANO-01 si l'accès est effectivement trop large et expose des données personnelles sans justification" AS Qualification,  
+           'Permissions & RGPD' AS governance_category,
            'prod_manufacturing.bronze_mes.raw_operator_badges' AS impacted_asset,
            'SELECT accordé à account users sur bronze_mes exposant matricules et identités opérateurs.' AS gap_description,
            'Violation RGPD (Art. 5 & 32).' AS regulatory_risk, 'C01 + C03' AS remediation_workstream, 'Admin UC / RSSI' AS action_owner, 'OUVERT' AS status,
            'À révoquer en P0 avant déploiement ABAC complet.' AS analyst_notes
     UNION ALL
-    SELECT 'ANO-02', 'ANO_UAT_BINDING', 'CRITIQUE', 'Isolation Environnements', 'ws-auto-uat -> prod_manufacturing',
+    SELECT 'ANO-02', 'ANO_UAT_BINDING', 'CRITIQUE', 
+           'ANO-02 – Binding UAT vers un catalogue PROD', 
+           "ANO-02 si un workspace UAT dispose effectivement d'un accès incompatible avec la politique d'isolation définie",
+           'Isolation Environnements', 'ws-auto-uat -> prod_manufacturing',
            'Binding READ_ONLY de prod_manufacturing vers ws-auto-uat exposant des données PROD en recette.',
            'Fuite de données de production vers environnement non-prod (RGPD).', 'C01', 'Admin UC', 'OUVERT',
            'Remplacer par jeu de données anonymisé/synthétique dans uat_manufacturing.'
     UNION ALL
-    SELECT 'ANO-03', 'ANO_EXPORT_HORS_UC', 'CRITIQUE', 'Exfiltration & Traçabilité', 'prod_rd_qualite.gold_tracabilite_pieces.genealogie_pieces_securite',
+    SELECT 'ANO-03', 'ANO_EXPORT_HORS_UC', 'CRITIQUE', 
+           'ANO-03 – Export CSV hors Unity Catalog',
+           'ANO-03 si un export non autorisé ou insuffisamment tracé est confirmé'
+           'Exfiltration & Traçabilité', 'prod_rd_qualite.gold_tracabilite_pieces.genealogie_pieces_securite',
            'Export CSV ad-hoc hors Unity Catalog (nb-884) par un utilisateur humain sur des données avec VIN.',
            'Perte de traçabilité d accès VIN (RGPD) et fuite OEM.', 'C05 + C06', 'Data Steward R&D', 'OUVERT',
            'Migrer vers une vue sécurisée exposée via Delta Sharing.'
     UNION ALL
-    SELECT 'ANO-04', 'ANO_USER_OWNER', 'HAUTE', 'Ownership & Identités', 'prod_manufacturing.silver_qualite.non_conformites_ligne (job-115)',
+    SELECT 'ANO-04', 'ANO_USER_OWNER', 'HAUTE',
+           "ANO-04 – Propriétaire individuel et identité nominative d'un job",
+           "ANO-04 si l'exploitation dépend d'une identité individuelle sans dispositif de continuité approprié",
+           'Ownership & Identités', 'prod_manufacturing.silver_qualite.non_conformites_ligne (job-115)',
            'Propriétaire individuel (user.jean.dupont@auto-eti.fr) et job exécuté sous identité nominative.',
            'Rupture d exploitation et non-conformité standards UC.', 'C01 / C02', 'Lead Data Engineer', 'OUVERT',
            'Basculer vers groupe Entra ID et Service Principal dédié.'
     UNION ALL
-    SELECT 'ANO-05', 'ANO_MISSING_DESC_OWNER', 'HAUTE', 'Documentation & Métadonnées', 'raw_operator_badges, raw_supplier_contacts, raw_telemetry_vehicules_test',
+    SELECT 'ANO-05', 'ANO_MISSING_DESC_OWNER', 'HAUTE', 
+           'ANO-05 – Tables PII sans description ni Data Owner',
+           'ANO-05 lorsque la documentation métier et la responsabilité ne sont pas suffisamment établies',
+           'Documentation & Métadonnées', 'raw_operator_badges, raw_supplier_contacts, raw_telemetry_vehicules_test',
            'Tables PII sans description SQL ni Data Owner métier déclaré.',
            'Traçabilité des finalités incomplète (RGPD Art. 30).', 'C01 / C02', 'Data Stewards Domaines', 'OUVERT',
            'À renseigner lors de la revue avec les Data Owners.'
     UNION ALL
-    SELECT 'ANO-06', 'ANO_MISSING_RLS', 'HAUTE', 'Contrôle d Accès Granulaire', 'prod_manufacturing.gold_oee.fact_oee_journalier',
+    SELECT 'ANO-06', 'ANO_MISSING_RLS', 'HAUTE', 
+           'ANO-06 – Absence de Row Filter inter-usines',
+           "ANO-06 si un utilisateur peut consulter les données d'une usine qui ne relève pas de son périmètre",
+           'Contrôle d Accès Granulaire', 'prod_manufacturing.gold_oee.fact_oee_journalier',
            'Groupes usines (BRON, DOUAI) avec SELECT sans filtre de ligne inter-sites.',
            'Cloisonnement des données par usine non appliqué.', 'C03', 'Architecte Gouvernance', 'OUVERT',
            'Mettre en place un Row Filter ABAC sur code_usine.'
     UNION ALL
-    SELECT 'ANO-07', 'ANO_ENV_DRIFT', 'HAUTE', 'Parité DEV / UAT / PROD', 'raw_supplier_contacts & raw_operator_badges',
+    SELECT 'ANO-07', 'ANO_ENV_DRIFT', 'HAUTE', 
+            'ANO-07 – Dérive entre DEV, UAT et PROD',
+            "ANO-07 lorsque les divergences compromettent les tests ou les déploiements",
+           'Parité DEV / UAT / PROD', 'raw_supplier_contacts & raw_operator_badges',
            'Tables critiques absentes en DEV/UAT ou présentant une dérive de colonne.',
            'Tests de non-régression et ABAC incomplets.', 'C02', 'Lead Data Engineer', 'OUVERT',
            'Industrialiser la promotion DDL via DABs.'
     UNION ALL
-    SELECT 'ANO-08', 'ANO_LEGACY_PARQUET', 'MOYENNE', 'Format & Rétention IATF', 'prod_rd_qualite.silver_homologation.dossiers_homologation_ue',
+    SELECT 'ANO-08', 'ANO_LEGACY_PARQUET', 'MOYENNE', 
+           'ANO-08 – Table Parquet legacy et rétention IATF'
+           "ANO-08 si les dispositifs de conservation, d'intégrité et de traçabilité ne répondent pas aux exigences applicables",
+           'Format & Rétention IATF', 'prod_rd_qualite.silver_homologation.dossiers_homologation_ue',
            'Table EXTERNAL au format Parquet legacy sans politique de rétention 15 ans automatisée.',
            'Preuve d intégrité et rétention IATF 16949 fragile.', 'C02 + C04', 'Data Steward Qualité', 'OUVERT',
            'Convertir vers Delta et appliquer les règles de rétention 15 ans.'
 ) AS src
 ON tgt.anomaly_id = src.anomaly_id
 WHEN NOT MATCHED THEN INSERT (
-    anomaly_id, detection_key, severity, governance_category, impacted_asset,
+    anomaly_id, detection_key, severity, Anomalie, Qualification, governance_category, impacted_asset,
     gap_description, regulatory_risk, remediation_workstream, action_owner, status, analyst_notes, updated_by, updated_at
 ) VALUES (
-    src.anomaly_id, src.detection_key, src.severity, src.governance_category, src.impacted_asset,
+    src.anomaly_id, src.detection_key, src.severity, src.Anomalie, src.Qualification, src.governance_category, src.impacted_asset,
     src.gap_description, src.regulatory_risk, src.remediation_workstream, src.action_owner, src.status, src.analyst_notes, current_user(), current_timestamp()
 );
 

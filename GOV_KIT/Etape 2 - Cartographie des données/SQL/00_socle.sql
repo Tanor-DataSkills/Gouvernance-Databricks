@@ -5,6 +5,7 @@
 00_socle.sql est un script d'infrastructure/socle (souvent déployé une fois ou via un pipeline socle), alors que la vie des référentiels est opérationnelle et continue.
 -- Pré-requis hors SQL (admin compte) : activer les system schemas access, lakeflow, query, compute
 -- via l'API "system schemas" du metastore (région France Central).
+-- Ordre d'exécution : 1/5
 ==========================================================================================================================================================================================================================*/
 
 CREATE CATALOG IF NOT EXISTS prod_governance

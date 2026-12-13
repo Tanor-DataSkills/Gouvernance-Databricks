@@ -8,7 +8,9 @@
 
 CREATE OR REPLACE VIEW prod_governance.registry.v_synthese_domaine_c01 AS
 WITH cat_owners AS (
-    SELECT catalog_name, MAX(business_domain) AS business_domain, MAX(data_owner_name) AS data_owner_name,
+    SELECT catalog_name, 
+           MAX(business_domain) AS business_domain, 
+           MAX(data_owner_name) AS data_owner_name,
            MAX(data_owner_role) AS data_owner_role, MAX(validation_status) AS validation_status, MAX(validation_date) AS validation_date
     FROM prod_governance.registry.ref_data_owners
     WHERE schema_name IS NULL AND table_name IS NULL

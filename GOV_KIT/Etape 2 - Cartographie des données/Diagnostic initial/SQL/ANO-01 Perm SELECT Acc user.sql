@@ -1,3 +1,6 @@
+
+--Exemple de requête SQL de contrôle général : Attention à bien renseigner le catalog_name
+
 SELECT
          catalog_name,
          schema_name,

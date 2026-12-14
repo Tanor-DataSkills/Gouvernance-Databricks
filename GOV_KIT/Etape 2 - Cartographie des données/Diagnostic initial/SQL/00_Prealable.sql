@@ -25,9 +25,6 @@ Exécuter d'abord :
 -- Ordre d'exécution : 0/6
 ==========================================================================================================================================================================================================================*/
 
-
-
-
 -- 1. Identifier le contexte courant
 SELECT
     current_catalog() AS current_catalog, -- Identifier le metastore Unity Catalog associé aux workspaces

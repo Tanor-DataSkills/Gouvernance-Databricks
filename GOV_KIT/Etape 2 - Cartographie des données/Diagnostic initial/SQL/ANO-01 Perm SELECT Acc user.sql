@@ -1,5 +1,5 @@
 --Toutes les tables de prod victimes de l'anomalie ANO-01 — Permission SELECT sur le groupe account users
-
+Objectif: Remplir les valeurs initiales 
 --Exemple de requête SQL de contrôle général : Attention à bien renseigner le catalog_name
 
 SELECT

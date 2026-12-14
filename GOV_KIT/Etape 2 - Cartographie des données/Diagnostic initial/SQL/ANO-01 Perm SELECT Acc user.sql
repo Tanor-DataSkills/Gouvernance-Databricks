@@ -1,6 +1,8 @@
 --Toutes les tables de prod victimes de l'anomalie ANO-01 — Permission SELECT sur le groupe account users
-Objectif: Remplir les valeurs initiales 
+--Objectif: Identification rapide des tables avec ANO-01 — Permission SELECT sur le groupe account users et remplir les valeurs initiales de prod_governance.registry.ref_anomalies_registre dans 00_socle.sql
 --Exemple de requête SQL de contrôle général : Attention à bien renseigner le catalog_name
+-- Avant 00_socle.sql
+-- Ordre exec: 1/6
 
 SELECT
          catalog_name,

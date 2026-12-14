@@ -149,9 +149,9 @@ Elle permet notamment de :
 
 Il faudra compléter cette extraction par les contrôles des privilèges hérités et des éventuelles permissions de niveau supérieur.
 
-Synthèse des résultats par source
+**Synthèse des résultats par source**
 
-Voici un exemple de tableau de consolidation à intégrer dans votre dossier d'audit qui recense toutes les tables victimes de cet anomalie qui servira de base pour l'initialisation dans le registre anomalie.
+Voici un exemple de tableau de consolidation à intégrer dans votre dossier d'audit qui recense toutes les tables victimes de cet anomalie qui servira de base pour l'initialisation dans le registre anomalie. Cette sortie nous permettra de remplir la cellule **Actif(s) Impacté(s) ou liste des tables impactés** du livrable excel.
 
 <img width="915" height="281" alt="image" src="https://github.com/user-attachments/assets/ac8f49e3-246c-43e0-ad03-05d094a13474" />
 
@@ -168,9 +168,25 @@ Vérifier ensuite les permissions sur les tables sensibles :
      prod_manufacturing.bronze_mes.raw_operator_badges;
 >
 
+**Critères permettant de conclure à l'anomalie**
+
 La présence de SELECT sur le schéma `bronze_mes` pour account users constitue donc un indicateur majeur de l'anomalie recherchée.
 
 La table `raw_operator_badges` est particulièrement sensible si elle contient des matricules, identifiants ou informations permettant d'identifier les opérateurs.
+
+Pour conclure formellement à la présence de l'ANO-01, les éléments suivants doivent être réunis :
+
+- Le principal account users est identifié dans les permissions Unity Catalog.
+
+- Le privilège SELECT lui est attribué directement ou indirectement.
+
+- La permission concerne un catalogue, un schéma ou une table du périmètre de production.
+
+- La permission permet effectivement d'accéder à des données du périmètre contrôlé, compte tenu des autres privilèges et politiques applicables.
+
+- Les données concernées présentent un enjeu de confidentialité, notamment des données permettant d'identifier les opérateurs.
+
+**Point important :** la seule présence de SELECT dans une ligne de permissions ne suffit pas toujours à démontrer qu'un utilisateur peut effectivement interroger une table. Il faut vérifier les conditions cumulatives d'accès, notamment USE CATALOG, USE SCHEMA, les éventuelles restrictions et les politiques de masquage ou de filtrage.
 
 **Preuve à conserver :**
 

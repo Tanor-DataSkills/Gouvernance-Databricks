@@ -1,3 +1,20 @@
+--Préparer l'environnement de diagnostic
+
+--Il faut des Contrôles préalables avant toute requête :
+
+-- Vérifier que le compte dispose des privilèges de consultation nécessaires.
+
+-- Identifier le metastore Unity Catalog associé aux workspaces.
+
+-- Vérifier la disponibilité des catalogues prod_manufacturing, prod_rd_qualite et prod_governance.
+
+-- Vérifier que les tables système nécessaires sont activées et accessibles.
+
+-- Conserver les preuves : captures d'écran, résultats SQL, identifiants de jobs et horodatages.
+
+--Exécuter d'abord :
+--Dans un notebook Databricks SQL ou un notebook Python avec SQL Warehouse / cluster compatible Unity Catalog :
+
 -- 1. Identifier le contexte courant
 SELECT
     current_catalog() AS current_catalog,

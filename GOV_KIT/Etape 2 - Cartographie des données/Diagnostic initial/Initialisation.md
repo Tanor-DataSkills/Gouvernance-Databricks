@@ -304,6 +304,7 @@ En consultant l'affichage on voit la liste des workspaces autorisés et leur niv
 
 <img width="853" height="323" alt="image" src="https://github.com/user-attachments/assets/235d0bd5-9d52-4eaa-aa53-6d520dc73ffd" />
 
+<img width="493" height="235" alt="image" src="https://github.com/user-attachments/assets/3c891059-b872-4368-9069-70a43aff2844" />
 
 **Explication et interprétation :**
 
@@ -325,6 +326,7 @@ Not bound : absence d'autorisation de binding pour ce workspace.
 
 **Conclusion 2 :** Le workspace UAT dispose d'un binding explicite vers le catalogue PROD. Le mode Read Only limite les possibilités de modification, mais ne garantit pas l'étanchéité des données entre les environnements.
 
+
 **D- Diagnostic SQL**
 
 >
@@ -332,21 +334,11 @@ Not bound : absence d'autorisation de binding pour ce workspace.
     prod_manufacturing;
 >
 
-**Écran à consulter :**
+Cette commande permet d'examiner les propriétés du catalogue, mais ne remplace pas la consultation des bindings au niveau Catalog Explorer ou des API d'administration.
 
-- Account Console.
+**Synthèse des preuves et conclusions**
 
-- Workspaces.
-
-- ws-auto-uat.
-
-- Unity Catalog.
-
-- Workspace bindings.
-
-Vérifier si prod_manufacturing est accessible depuis ws-auto-uat avec un binding READ_ONLY.
-
-Il s'agit d'une vérification au niveau Account / Unity Catalog : une requête SQL classique sur les tables métier ne suffit pas toujours à établir la configuration complète des bindings.
+<img width="882" height="169" alt="image" src="https://github.com/user-attachments/assets/67bd5851-d7dd-4fb9-9115-63e79bac2ffd" />
 
 **Preuve attendue :**
 

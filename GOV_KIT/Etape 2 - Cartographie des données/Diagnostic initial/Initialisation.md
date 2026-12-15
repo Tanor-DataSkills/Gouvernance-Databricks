@@ -63,7 +63,7 @@ Les huit anomalies ANO-01 à ANO-08 constituent une bonne base de départ. Toute
 
 Identifier toute attribution directe ou héritée du privilège SELECT au groupe système `account users` sur les schémas et tables des catalogues de production Databricks.
 
-**Actif:** Controle à faire sur toutes les tables de Prod (`bprod_manufacturing.bronze_mes.raw_operator_badges`)
+**Actif concerné:** Contrôle à faire sur toutes les tables de Prod (`bprod_manufacturing.bronze_mes.raw_operator_badges`)
 
 **B- Objectif de gouvernance**
 
@@ -182,6 +182,7 @@ Puis examiner les colonnes :
     DESCRIBE TABLE
     prod_manufacturing.bronze_mes.raw_operator_badges;
 >
+
 **Critères permettant de conclure à l'anomalie**
 
 La présence de SELECT sur le schéma `bronze_mes` pour account users constitue donc un indicateur majeur de l'anomalie recherchée.
@@ -246,7 +247,7 @@ Pour rendre le contrôle auditable et reproductible, je recommande de conserver 
 
 Accès non autorisé aux données de production depuis un environnement de recette.
 
-**Actif:** ws-auto-uat → prod_manufacturing
+**Actif concerné:** ws-auto-uat → prod_manufacturing
 
 **B- Objectif de gouvernance**
 
@@ -271,6 +272,7 @@ L'objectif est de voir d'abord quel metastore est lié au workspace ws-auto-uat
 Exemple de sortie pour ws-auto-uat:
 
 <img width="911" height="779" alt="image" src="https://github.com/user-attachments/assets/cceee4f4-c44a-41c1-8932-9a9c7d74df45" />
+
 
 **Explication et interprétation :**
 
@@ -302,9 +304,13 @@ L'objectif est de voir quels autres workspace peut accéder aux catalogues qui s
 
 En consultant l'affichage on voit la liste des workspaces autorisés et leur niveau d'accès.
 
+Pour renforcer la preuve, il est recommandé de conserver une capture de l'écran Workspace bindings du catalogue.
+
 <img width="853" height="323" alt="image" src="https://github.com/user-attachments/assets/235d0bd5-9d52-4eaa-aa53-6d520dc73ffd" />
 
+
 <img width="493" height="235" alt="image" src="https://github.com/user-attachments/assets/3c891059-b872-4368-9069-70a43aff2844" />
+
 
 **Explication et interprétation :**
 
@@ -342,41 +348,154 @@ Cette commande permet d'examiner les propriétés du catalogue, mais ne remplace
 
 **Preuve attendue :**
 
-- Workspace : ws-auto-uat.
+- Workspace : ws-auto-uat
 
-- Catalog : prod_manufacturing.
+- Catalog : prod_manufacturing
 
-- Binding : READ_ONLY.
+- Binding : READ_ONLY
 
 **Action ACT-02 :** retirer le binding et mettre à disposition des données anonymisées dans uat_manufacturing.
 
 
+**Recommandation de remédiation :**
+
+- Supprimer le binding ws-auto-uat du catalogue prod_manufacturing, si aucun besoin métier exceptionnel et formellement approuvé ne le justifie.
+
+- Vérifier les autres bindings des catalogues PROD afin d'identifier d'éventuelles expositions similaires.
+
+- Contrôler les privilèges Unity Catalog (USE CATALOG, USE SCHEMA, SELECT, etc.).
+
+- Vérifier les éventuels accès indirects via des groupes, des tables partagées ou d'autres mécanismes.
+
+- Conserver une preuve après correction démontrant l'absence du workspace UAT dans les bindings du catalogue PROD.
+
+
 ### ANO-03 — Export CSV hors Unity Catalog
+
+**A- Anomalie recherchée :**
+
+**Actif concerné:** prod_rd_qualite.gold_tracabilite_pieces.genealogie_pieces_securite
+
+**B- Objectif de gouvernance**
+
+L'objectif de cette analyse est d'identifier les traitements Databricks qui permettent d'exporter des données hors Unity Catalog, en particulier les données sensibles telles que les VIN, et de déterminer qui a consulté les données, quel traitement a été exécuté, quelle ressource a été utilisée et si un fichier CSV a effectivement été généré ou téléchargé.
+Garantir la traçabilité des consultations et des exports de données sensibles, notamment les VIN (Vehicle Identification Number), et empêcher leur extraction vers des emplacements non contrôlés par Unity Catalog.
+
+Nous allons supposer qu'un Job Databricks identifié sous la référence nb-884 réalise potentiellement un export CSV de données sensibles hors du périmètre de gouvernance Unity Catalog pour montrer la méthode d'investigation.
+
+**Principe de gouvernance:** Principe 
+
+Il faut distinguer trois situations :
+
+- Consultation de données hors Unity Catalog : un utilisateur accède à une table ou à un fichier sans passer par les mécanismes de gouvernance Unity Catalog.
+
+- Génération d'un fichier CSV : un notebook ou un job transforme des données et produit un fichier CSV.
+
+- Exfiltration effective : le fichier est téléchargé ou transféré en dehors de l'environnement Databricks.
+
+Ces trois situations ne sont pas équivalentes. L'objectif est de construire une chaîne de preuves permettant de les corréler.
+
+**C- Techniques d'investigation à utiliser**
+
+Je recommande de mener l'analyse en cinq étapes.
+
+**1- Identifier les événements d'audit**
+
+Rechercher les accès utilisateurs, consultations de données, exécutions de notebooks et opérations de téléchargement dans system.access.audit.
+
+**2- Identifier les notebooks concernés**
+
+Examiner le code source et l'historique des notebooks pour rechercher les instructions de génération CSV.
+
+**3- Identifier les jobs concernés**
+
+Corréler les exécutions de jobs, leurs tâches, leurs utilisateurs et les notebooks exécutés.
+
+**4- Rechercher les traces de stockage**
+
+Examiner les écritures de fichiers CSV dans DBFS, les volumes, les stockages cloud et les emplacements externes.
+
+**5- Vérifier les téléchargements**
+
+Croiser les événements Databricks avec les journaux de stockage cloud, les journaux réseau et les éventuels téléchargements depuis l'interface.
+
+**D- Ecrans et tables à consulter**
+
+<img width="898" height="421" alt="image" src="https://github.com/user-attachments/assets/0322eb8b-cc33-4667-a986-b3c2acdb8ef9" />
+
+**E- Requêtes SQL pour identifier les exports CSV**
+
+Les requêtes suivantes sont des exemples directement adaptables dans Databricks SQL.
+
+**Requête 1 — Rechercher les événements de téléchargement dans les audit logs**
+
+C'est la première requête à implémenter.
+
+Databricks documente notamment deux événements intéressants :
+
+- `downloadLargeResults` : téléchargement de résultats de requêtes volumineux.
+
+- `downloadPreviewResults` : téléchargement de résultats depuis un notebook ou le SQL Editor.
+
+Ces événements peuvent notamment fournir le chemin du notebook, son identifiant, le type de fichier et l'identifiant de commande
+
+>
+
+     SELECT
+           event_time,
+           event_date,
+           workspace_id,
+           user_identity.email AS utilisateur,
+           identity_metadata.run_by AS run_by,
+           identity_metadata.run_as AS run_as,
+           service_name,
+           action_name,
+           request_params['notebookId'] AS notebook_id,
+           request_params['notebookFullPath'] AS notebook_path,
+           request_params['commandId'] AS command_id,
+           request_params['fileType'] AS file_type,
+           source_ip_address,
+           user_agent,
+           response.statusCode AS status_code
+     FROM system.access.audit
+     WHERE event_date >= DATE_SUB(CURRENT_DATE(), 90)
+    AND action_name IN (
+      'downloadLargeResults',
+      'downloadPreviewResults'
+    )
+    ORDER BY event_time DESC;
+>
+
+
+
+
+
+**C- Consultation manuelle :**
 
 <img width="927" height="551" alt="image" src="https://github.com/user-attachments/assets/2668f0b1-a3b9-47fc-b5df-9530d288756f" />
 
 
 **Écran à consulter :**
 
-- System Tables.
+- System Tables
 
-- system.access.audit, si disponible.
+- system.access.audit, si disponible
 
-- Historique des notebooks.
+- Historique des notebooks
 
-- Historique des jobs.
+- Historique des jobs
 
-- Journaux d'accès aux données.
+- Journaux d'accès aux données
 
 - Rechercher les événements concernant :
 
-- L'utilisateur humain.
+- L'utilisateur humain
 
-- Le notebook nb-884.
+- Le notebook nb-884
 
-- La table genealogie_pieces_securite.
+- La table genealogie_pieces_securite
 
-- Les opérations d'export ou de téléchargement.
+- Les opérations d'export ou de téléchargement
 
 **Preuve attendue :**
 
@@ -388,6 +507,17 @@ Attention : un audit log ne démontre pas nécessairement, à lui seul, qu'un fi
 
 ### ANO-04 — Ownership individuel
 
+
+**A- Anomalie recherchée :**
+
+**Actif:**
+
+**B- Objectif de gouvernance**
+
+
+**Principe de gouvernance:** Principe 
+
+**C- Consultation manuelle :**
 <img width="1134" height="660" alt="image" src="https://github.com/user-attachments/assets/87d671ed-d574-4e1b-919c-024983c9b486" />
 
 **Écran à consulter :**
@@ -421,6 +551,17 @@ Attention : un audit log ne démontre pas nécessairement, à lui seul, qu'un fi
 
 ### ANO-05 — Tables sans description ni Data Owner
 
+
+**A- Anomalie recherchée :**
+
+**Actif:**
+
+**B- Objectif de gouvernance**
+
+
+**Principe de gouvernance:** Principe 
+
+**C- Consultation manuelle :**
 HAUTE · P1
 <img width="1204" height="752" alt="image" src="https://github.com/user-attachments/assets/cd4b52b5-cf99-4bba-b6f7-bfdba99f9cb1" />
 
@@ -447,6 +588,17 @@ Deux vérifications distinctes sont nécessaires :
 
 ### ANO-06 — Absence de Row Filter
 
+
+**A- Anomalie recherchée :**
+
+**Actif:**
+
+**B- Objectif de gouvernance**
+
+
+**Principe de gouvernance:** Principe 
+
+**C- Consultation manuelle :**
 <img width="913" height="537" alt="image" src="https://github.com/user-attachments/assets/495a597a-9d82-449b-96c8-82e8f8b35d75" />
 
 **Écran à consulter :**
@@ -475,6 +627,17 @@ Vérifier si les groupes des usines BRON et DOUAI peuvent consulter les données
 
 ### ANO-07 — Dérive DEV / UAT / PROD
 
+
+**A- Anomalie recherchée :**
+
+**Actif:**
+
+**B- Objectif de gouvernance**
+
+
+**Principe de gouvernance:** Principe 
+
+**C- Consultation manuelle :**
 HAUTE · P1
 <img width="930" height="748" alt="image" src="https://github.com/user-attachments/assets/e59600dd-4795-4b00-b1f2-e1f2dcb8181a" />
 
@@ -502,6 +665,17 @@ HAUTE · P1
 
 ### ANO-08 — Parquet legacy et absence de rétention
 
+
+**A- Anomalie recherchée :**
+
+**Actif:**
+
+**B- Objectif de gouvernance**
+
+
+**Principe de gouvernance:** Principe 
+
+**C- Consultation manuelle :**
 <img width="931" height="559" alt="image" src="https://github.com/user-attachments/assets/0c821e5d-3130-4bbe-a346-4b673e2c6684" />
 
 **Écran à consulter :**

@@ -466,42 +466,291 @@ Ces événements peuvent notamment fournir le chemin du notebook, son identifian
     ORDER BY event_time DESC;
 >
 
+<img width="903" height="275" alt="image" src="https://github.com/user-attachments/assets/f337840b-9924-4c2e-aa60-53239e12330a" />
+
+Cette requête permet de produire une liste d'utilisateurs et de notebooks associés à des téléchargements de résultats.
+
+Attention : un téléchargement de résultats CSV est différent de la génération d'un fichier CSV dans un stockage cloud. Les deux mécanismes doivent être investigués.
+
+**Requête 2 — Rechercher les événements d'un utilisateur particulier**
+
+Cette requête permet de suivre l'activité d'un utilisateur humain identifié. Pour chaque utilisateur apparu dans la requête 1 on exécute la requête 2.
 
 
+>
+     SELECT
+         event_time,
+         user_identity.email AS utilisateur,
+         service_name,
+         action_name,
+         request_params,
+         source_ip_address,
+         user_agent,
+         identity_metadata
+     FROM system.access.audit
+     WHERE event_date >= DATE_SUB(CURRENT_DATE(), 90)
+       AND LOWER(user_identity.email) = LOWER('user1@entreprise.com')
+     ORDER BY event_time DESC;
+>
 
+<img width="925" height="361" alt="image" src="https://github.com/user-attachments/assets/188fc299-b392-4d08-a2c1-141106b8408a" />
+
+**Requête 3 — Identifier les jobs susceptibles de produire des CSV**
+
+On peut rechercher les jobs dont le nom ou la description contient des termes révélateurs.
+
+>
+     WITH latest_jobs AS (
+         SELECT
+             *,
+             ROW_NUMBER() OVER (
+                 PARTITION BY workspace_id, job_id
+                 ORDER BY change_time DESC
+             ) AS rn
+         FROM system.lakeflow.jobs
+     )
+     SELECT
+         workspace_id,
+         job_id,
+         name AS job_name,
+         description,
+         creator_id,
+         tags,
+         change_time
+     FROM latest_jobs
+     WHERE rn = 1
+       AND delete_time IS NULL
+       AND (
+            LOWER(name) LIKE '%export%'
+         OR LOWER(name) LIKE '%csv%'
+         OR LOWER(name) LIKE '%extract%'
+         OR LOWER(description) LIKE '%csv%'
+         OR LOWER(description) LIKE '%export%'
+       )
+     ORDER BY change_time DESC;
+
+>
+
+<img width="967" height="353" alt="image" src="https://github.com/user-attachments/assets/d73682e6-fff5-41b8-bbda-05758bf1bb65" />
+
+
+**Requête 4 — Identifier les exécutions des jobs**
+
+Une fois les jobs suspects identifiés, il faut rechercher leurs exécutions.
+
+>
+     SELECT
+         workspace_id,
+         job_id,
+         run_id,
+         run_name,
+         run_type,
+         period_start_time AS debut_execution,
+         period_end_time AS fin_execution,
+         result_state
+     FROM system.lakeflow.job_run_timeline
+     WHERE period_start_time >= CURRENT_TIMESTAMP() - INTERVAL 90 DAYS
+       AND job_id IN ('10001', '10002', '10003')
+     ORDER BY period_start_time DESC;
+>
+
+<img width="870" height="271" alt="image" src="https://github.com/user-attachments/assets/fa5001c6-ca70-444d-8875-14f751ab10e4" />
 
 **C- Consultation manuelle :**
 
 <img width="927" height="551" alt="image" src="https://github.com/user-attachments/assets/2668f0b1-a3b9-47fc-b5df-9530d288756f" />
 
+**Requête 5 — Identifier les tâches et notebooks associés aux jobs**
 
-**Écran à consulter :**
+Pour retrouver les tâches composant un job :
 
-- System Tables
+>
 
-- system.access.audit, si disponible
+     WITH latest_tasks AS (
+         SELECT
+             *,
+             ROW_NUMBER() OVER (
+                 PARTITION BY workspace_id, job_id, task_key
+                 ORDER BY change_time DESC
+             ) AS rn
+         FROM system.lakeflow.job_tasks
+     )
+     SELECT
+         workspace_id,
+         job_id,
+         task_key,
+         depends_on_keys,
+         change_time
+     FROM latest_tasks
+     WHERE rn = 1
+       AND delete_time IS NULL
+       AND job_id IN ('10001', '10002', '10003')
+     ORDER BY job_id, task_key;
+     
+>
 
-- Historique des notebooks
+Les informations détaillées sur le type de tâche et la configuration du notebook doivent ensuite être examinées dans la définition du job, via l'interface Jobs & Workflows ou l'API Jobs.
 
-- Historique des jobs
+Les exécutions des tâches peuvent également être examinées dans :
 
-- Journaux d'accès aux données
+>
+     SELECT *
+     FROM system.lakeflow.job_task_run_timeline
+     WHERE period_start_time >= CURRENT_TIMESTAMP() - INTERVAL 30 DAYS
+       AND job_id = '10001'
+     ORDER BY period_start_time DESC;
+>
 
-- Rechercher les événements concernant :
+Les tables Lakeflow permettent ainsi de reconstituer les exécutions et leurs tâches.
 
-- L'utilisateur humain
+**Requête 6 — Rechercher les opérations liées aux notebooks**
 
-- Le notebook nb-884
+Il est utile de rechercher les événements d'exécution de notebooks pour construire une chronologie.
 
-- La table genealogie_pieces_securite
+>
+     SELECT
+         event_time,
+         user_identity.email AS utilisateur,
+         service_name,
+         action_name,
+         request_params['notebookId'] AS notebook_id,
+         request_params['notebookFullPath'] AS notebook_path,
+         request_params['commandId'] AS command_id,
+         request_params['clusterId'] AS cluster_id,
+         request_params
+     FROM system.access.audit
+     WHERE event_date >= DATE_SUB(CURRENT_DATE(), 30)
+       AND (
+            LOWER(action_name) LIKE '%notebook%'
+         OR LOWER(action_name) LIKE '%command%'
+         OR LOWER(action_name) LIKE '%download%'
+       )
+     ORDER BY event_time DESC;
+>
 
-- Les opérations d'export ou de téléchargement
+Cette requête sert à explorer les événements disponibles. Tous les événements ne contiennent pas nécessairement les mêmes paramètres.
+
+**Complément indispensable : inspection du code source des notebooks(regarder le code directement)**
+
+<img width="896" height="740" alt="image" src="https://github.com/user-attachments/assets/36f8324e-adc0-48a3-b68a-e34be496232e" />
+
+Attention : la présence d'une instruction to_csv() ou write.csv() ne constitue pas une preuve d'exécution. Il faut la rapprocher de l'historique d'exécution et des traces de fichiers.
+
+**Requête 7 — Identifier les accès aux tables Unity Catalog contenant des VIN**
+
+Cette requête permet de rechercher les accès aux tables UC contenant potentiellement des données VIN.
+
+>
+     SELECT
+         event_time,
+         workspace_id,
+         created_by AS utilisateur,
+         entity_type,
+         entity_id,
+         entity_run_id,
+         source_table_full_name,
+         source_path,
+         source_type,
+         target_path,
+         target_table_full_name,
+         target_type
+     FROM system.access.table_lineage
+     WHERE event_date >= DATE_SUB(CURRENT_DATE(), 90)
+       AND (
+            LOWER(source_table_full_name) LIKE '%vin%'
+         OR LOWER(source_table_name) LIKE '%vehicle%'
+         OR LOWER(source_path) LIKE '%vin%'
+       )
+     ORDER BY event_time DESC;
+>
+
+<img width="865" height="236" alt="image" src="https://github.com/user-attachments/assets/df2be687-23eb-4da6-b1a6-f359345f8790" />
+
+
+Cette requête permet d'identifier les lectures de tables UC et certaines destinations.
+
+Elle ne permet pas de détecter systématiquement les lectures de tables Hive Metastore, les fichiers directement lus sur un stockage cloud ou les accès qui ne génèrent pas de lineage UC.
+
+Il faut donc compléter par l'analyse des chemins de stockage et des journaux d'accès cloud.
+
+**4. Comment identifier précisément les exports hors Unity Catalog ?**
+
+C'est le point le plus important de l'analyse ANO-03.
+
+Il ne suffit pas de chercher les mots CSV ou EXPORT dans les jobs. Il faut établir que la source de données n'est pas gouvernée par Unity Catalog et que le résultat est écrit ailleurs.
+
+**A. Identifier les sources hors Unity Catalog**
+
+Examiner les notebooks et jobs pour identifier les sources de données suivantes :
+
+<img width="896" height="321" alt="image" src="https://github.com/user-attachments/assets/dd5482a5-95fb-456e-bfe4-9bde88ef597d" />
+
+Il faut noter que les accès directs au stockage cloud ne sont pas automatiquement hors de toute gouvernance : ils peuvent être encadrés par les permissions IAM ou d'autres mécanismes. L'enjeu est de vérifier s'ils bénéficient effectivement des contrôles Unity Catalog.
+
+**B. Identifier les destinations CSV**
+
+Rechercher les instructions d'écriture dans les notebooks :
+
+Exemple de code à examiner :
+
+>
+    # Lecture d'une table hors Unity Catalog
+    df = spark.table("hive_metastore.default.vehicles")
+
+    # Sélection des données sensibles
+    df_vin = df.select("VIN", "MODEL", "COUNTRY")
+
+    # Génération du fichier CSV
+    df_vin.write \
+        .mode("overwrite") \
+        .option("header", "true") \
+        .csv("dbfs:/mnt/export/vin_data")
+>
+
+<img width="902" height="243" alt="image" src="https://github.com/user-attachments/assets/575dbd9d-bb8a-463a-810b-8ec0efddfa1e" />
+
+Ce notebook constitue un candidat sérieux pour l'analyse de gouvernance.
+
+Il reste à vérifier son exécution, l'identité de son exécutant et la présence effective des fichiers dans la destination.
+
+**C. Vérifier la présence effective des fichiers**
+
+<img width="931" height="532" alt="image" src="https://github.com/user-attachments/assets/3d8d7c50-3723-4bb4-9d02-b1f41301a9ac" />
+
+Pour compléter les éléments de preuve, examiner les journaux du stockage.
+
+
+**5. Exemple de corrélation complète : démontrer un export CSV**
+
+Voici un scénario fictif qui illustre les résultats attendus.
+
+
+<img width="802" height="773" alt="image" src="https://github.com/user-attachments/assets/7ced9783-700e-4eb7-a29d-025c4ef669f2" />
+
+Conclusion : un utilisateur a exécuté un job qui lit des données VIN hors Unity Catalog, produit un fichier CSV et a fait l'objet d'une opération de téléchargement.
+
+Attention : les quatre événements doivent être réellement observés et corrélés. Le scénario ci-dessus est un exemple de démonstration, pas un résultat issu de votre environnement.
+
+**6. Proposition de livrables pour l'analyse ANO-03**
 
 **Preuve attendue :**
 
-Evénement d'accès ou d'export corrélé à l'utilisateur et à la ressource.
+Je recommande de produire trois tableaux de restitution.
 
-Attention : un audit log ne démontre pas nécessairement, à lui seul, qu'un fichier CSV a quitté l'environnement. Il faut croiser les événements disponibles avec les journaux d'exécution et les preuves de stockage ou de téléchargement.
+
+<img width="873" height="798" alt="image" src="https://github.com/user-attachments/assets/3423dddf-1baa-44eb-9323-0262320eacbd" />
+
+
+Je recommande de distinguer quatre niveaux de conclusion :
+
+- Niveau 1 — Suspect : le nom du job ou le code suggère un export CSV.
+
+- Niveau 2 — Export identifié : le code exécuté et les logs démontrent une génération CSV.
+
+- Niveau 3 — Export hors UC confirmé : la source et la destination sont identifiées et ne passent pas par UC.
+
+- Niveau 4 — Exfiltration confirmée : un téléchargement ou transfert externe est corroboré par des journaux complémentaires.
+
 
 **Action ACT-08 :** archivage des audit logs et remplacement du flux CSV par Delta Sharing.
 

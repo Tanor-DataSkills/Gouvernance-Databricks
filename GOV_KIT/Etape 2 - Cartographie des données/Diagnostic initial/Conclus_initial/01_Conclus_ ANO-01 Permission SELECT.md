@@ -1,6 +1,9 @@
-Conclusion d'audit — Texte prêt à intégrer au rapport
-Conclusion du contrôle ANO-01 — Permission SELECT sur 
-account users
+
+                                      Conclusion d'audit — Texte prêt à intégrer au rapport
+                                      
+
+Conclusion du contrôle ANO-01 — Permission SELECT sur account users
+
 
 Résultat du contrôle : ANOMALIE CONFIRMÉE (sur la base des éléments simulés).
 

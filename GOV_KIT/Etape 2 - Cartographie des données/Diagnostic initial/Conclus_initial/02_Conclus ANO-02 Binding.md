@@ -1,3 +1,5 @@
+                                                    Formulation prête à intégrer dans le rapport d'audit
+
 ANO-02 — Binding PROD vers workspace UAT
 
 Criticité : CRITIQUE — P0

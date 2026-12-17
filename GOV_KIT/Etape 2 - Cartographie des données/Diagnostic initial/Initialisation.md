@@ -1485,7 +1485,28 @@ Identifier manuellement les tables pour lesquelles :
 
 La troisième ligne est à traiter selon le périmètre exact du contrôle : elle ne répond pas au critère « sans Data Owner », mais présente tout de même un défaut documentaire.
 
-**Action ACT-04 :** revue avec les Data Owners et mise à jour de ref_data_owners.
+**4 – Construire une matrice de qualification**
+
+<img width="900" height="194" alt="image" src="https://github.com/user-attachments/assets/9866451d-dff0-4b85-9c32-f2c211fd55c7" />
+
+
+Critère de qualification
+
+L'anomalie est confirmée lorsqu'une table sensible ne dispose pas d'une description métier suffisante ou qu'aucun Data Owner responsable n'est identifié.
+
+Il ne faut pas confondre table_owner dans Unity Catalog et Data Owner métier : le premier est un propriétaire technique, le second porte la responsabilité fonctionnelle de la donnée.
+
+**Action corrective ACT-04 :**
+
+- Organiser une revue avec les Data Owners.
+
+- Faire valider la cartographie L01.
+
+- Renseigner les finalités et classifications.
+
+- Compléter ref_data_owners.
+
+Ajouter les commentaires SQL nécessaires.
 
 <img width="1041" height="423" alt="image" src="https://github.com/user-attachments/assets/b1348ac6-1a1d-431c-b869-8c3f69eef8bf" />
 

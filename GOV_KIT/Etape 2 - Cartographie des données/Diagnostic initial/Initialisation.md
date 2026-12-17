@@ -1526,17 +1526,37 @@ Ajouter les commentaires SQL nécessaires.
 >
 La valeur doit correspondre à un responsable métier reconnu dans votre référentiel de gouvernance.
 
-### ANO-06 — Absence de Row Filter
+### ANO-06 — ANO_MISSING_RLS
 
+Dans le cadre de votre projet de gouvernance Databricks, l'objectif est de vérifier que les utilisateurs ne peuvent consulter que les indicateurs OEE (Overall Equipment Effectiveness) des usines pour lesquelles ils disposent d'une habilitation.
 
-**A- Anomalie recherchée :**
+Pour identifier l'anomalie ANO_MISSING_RLS, il faut vérifier concrètement si les mécanismes de sécurité Databricks empêchent un utilisateur d'accéder aux données d'une autre usine.
 
-**Actif:**
+**La démarche repose sur deux approches complémentaires :**
 
-**B- Objectif de gouvernance**
+- Consultation manuelle : examiner la configuration des tables, des vues, des permissions et des mécanismes de sécurité.
 
+- Contrôles SQL : exécuter des requêtes permettant de détecter l'absence de filtrage et de démontrer qu'un utilisateur peut accéder aux données d'une usine non autorisée.
 
-**Principe de gouvernance:** Principe 
+**A- Anomalie recherchée :** Absence de filtrage des données par usine
+
+**Actif:** Tables: prod_manufacturing.gold_oee.fact_oee_journalier
+
+**B- Objectif de gouvernance:**
+
+Garantir qu'un utilisateur autorisé à consulter les indicateurs OEE d'une usine ne puisse pas consulter ceux des autres usines sans habilitation appropriée.
+
+**Principe de gouvernance:** 
+
+- Cloisonnement logique des données
+
+- Contrôle d'accès au niveau des lignes
+
+- Moindre privilège
+
+- Ségrégation des périmètres industriels
+
+<img width="1040" height="739" alt="image" src="https://github.com/user-attachments/assets/c422918b-2ac4-432f-907f-a4827ec05fdc" />
 
 **C- Consultation manuelle :**
 <img width="913" height="537" alt="image" src="https://github.com/user-attachments/assets/495a597a-9d82-449b-96c8-82e8f8b35d75" />

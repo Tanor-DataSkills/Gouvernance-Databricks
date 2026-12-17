@@ -1187,42 +1187,323 @@ Les requêtes SQL permettent de construire rapidement un inventaire global des t
 Quelles ressources doivent être transférées vers des identités techniques pour garantir la continuité d'exploitation ?
 **Action ACT-03 :** transfert de propriété vers une identité de groupe appropriée et migration du job vers un Service Principal.
 
-### ANO-05 — Tables sans description ni Data Owner
+### ANO-05 — Tables PII sans description ni Data Owner
 
+Dans le cadre du projet de gouvernance Databricks, le contrôle ANO-05 vise à identifier les tables qui présentent simultanément les caractéristiques suivantes :
 
-**A- Anomalie recherchée :**
+- Elles contiennent des données à caractère personnel (PII – Personally Identifiable Information).
 
-**Actif:**
+- Elles ne disposent pas d'une description SQL permettant de documenter leur contenu et leur finalité.
 
-**B- Objectif de gouvernance**
+- Elles ne disposent pas d'un Data Owner clairement identifié.
 
+L'objectif est de détecter les défauts de gouvernance afin de garantir :
 
-**Principe de gouvernance:** Principe 
+- La connaissance du patrimoine de données.
 
-**C- Consultation manuelle :**
+- L'identification des responsabilités métier.
+
+- La traçabilité des finalités de traitement.
+
+- La documentation des données sensibles.
+
+- Le respect des exigences de classification et de protection des données personnelles.
+
+**1- Principe de gouvernance :** aucune table contenant des données PII ne devrait être dépourvue de documentation et de responsabilité métier clairement définie.
+
+**A- Anomalie recherchée :** Les tables contenant des PII(données personelles affichées, ne disposant pas de description pour documenter leur contenu et leur finalité; qui ne disposent pas d'un Data Owner clairement identifié.
+
+**Actifs concernés :**
+
+raw_operator_badges
+
+raw_supplier_contacts
+
+raw_telemetry_vehicules_test
+
+**2- Techniques de diagnostique**
+
+Il faut combiner quatre techniques complémentaires dans Databricks :
+
+- Consultation manuelle des métadonnées.
+
+- Analyse SQL du catalogue Unity Catalog.
+
+- Détection des données PII à travers les classifications et les tags.
+
+- Croisement des résultats pour identifier les tables non conformes.
+
+**A- Technique 1: Consultation manuelle des metadata:**
+
 HAUTE · P1
-<img width="1204" height="752" alt="image" src="https://github.com/user-attachments/assets/cd4b52b5-cf99-4bba-b6f7-bfdba99f9cb1" />
+<img width="2368" height="1352" alt="image" src="https://github.com/user-attachments/assets/e8f3f667-4a8c-4bac-aa5f-36751e9721ac" />
+
+**Étapes à suivre :**
+
+1- Accéder au Workspace Databricks
+
+2- Ouvrir le menu Catalog (Unity Catalog)
+
+3- Sélectionner le catalogue concerné
+
+4- Parcourir les schémas et les tables
+
+5- Sélectionner une table susceptible de contenir des données personnelles
+
+6- Consulter les informations disponibles dans ses propriétés
 
 
-**Écran à consulter :**
+<img width="876" height="369" alt="image" src="https://github.com/user-attachments/assets/a0b34728-fd8a-4d26-8c18-ea3e23f56a78" />
 
-- Catalog Explorer.
 
-- Tables : raw_operator_badges, raw_supplier_contacts, raw_telemetry_vehicules_test
+**Limite :** cette approche est pertinente pour une première investigation, mais devient difficile à maintenir lorsque le patrimoine comporte plusieurs centaines ou milliers de tables.
 
-- Table Details.
+**B- Technique 2 – Requêtes SQL sur Unity Catalog**
 
-- Columns / Comments.
+Cette technique permet d'automatiser la recherche des tables sans description SQL et sans Data Owner.
 
-- Propriétaire métier dans le registre ref_data_owners.
+Unity Catalog expose les métadonnées à travers différentes vues système.
 
-Deux vérifications distinctes sont nécessaires :
+**B1- Identifier les tables sans description**
 
-1- Description SQL absente ou vide.
+La vue system.information_schema.tables permet de consulter les métadonnées des tables.
 
-2- Data Owner absent du référentiel métier.
+>
+     --Cette requête identifie les tables physiques sans description.
+     SELECT
+         table_catalog,
+         table_schema,
+         table_name,
+         comment AS table_description
+     FROM system.information_schema.tables
+     WHERE table_type = 'BASE TABLE'
+       AND (
+           comment IS NULL
+           OR TRIM(comment) = ''
+       );
+>
+
+**B2- Identifier les tables sans Data Owner**
+
+La vue system.information_schema.table_tags permet de rechercher les tags associés aux tables, si le Data Owner est géré sous forme de tag.
+
+Exemple de convention :
+
+- data_owner = finance
+
+- data_owner = marketing
+
+- data_owner = rh
+
+>
+     --Cette requête détecte les tables sans tag data_owner
+       SELECT
+         t.table_catalog,
+         t.table_schema,
+         t.table_name
+     FROM system.information_schema.tables t
+     LEFT JOIN system.information_schema.table_tags tg
+         ON t.table_catalog = tg.catalog_name
+         AND t.table_schema = tg.schema_name
+         AND t.table_name = tg.table_name
+         AND LOWER(tg.tag_name) = 'data_owner'
+     WHERE t.table_type = 'BASE TABLE'
+       AND tg.table_name IS NULL;
+>
+
+Attention : si le Data Owner est géré via le propriétaire technique de l'objet Databricks (OWNER), il faut contrôler séparément cette information. Un propriétaire technique n'est pas nécessairement le Data Owner métier.
+
+**B3- Identifier les tables contenant des données PII**
+
+Deux approches sont possibles:
+
+**Approche 1 : exploitation des tags de classification**
+
+Si votre organisation utilise des tags Unity Catalog pour classifier les données, vous pouvez exploiter les tags associés aux colonnes.
+
+Exemples de tags :
+
+<img width="887" height="240" alt="image" src="https://github.com/user-attachments/assets/13e77216-bb9e-40d5-a221-c8416b0e10f4" />
+
+>
+    --Cette requête constitue un exemple à adapter à votre convention de tagging 
+     SELECT DISTINCT
+         catalog_name,
+         schema_name,
+         table_name
+     FROM system.information_schema.column_tags
+     WHERE LOWER(tag_name) IN ('pii', 'classification')
+       AND LOWER(tag_value) IN ('true', 'pii');
+>
+
+**Approche 2 : exploitation des noms de colonnes**
+
+En l'absence de tags PII, une première détection peut être réalisée à partir des noms de colonnes.
+
+Exemples de mots-clés :
+
+- email
+
+- mail
+
+- phone
+
+- telephone
+
+- mobile
+
+- firstname
+
+- lastname
+
+- birthdate
+
+- address
+
+- social_security_number
+
+- customer_id
+
+Exemple SQL :
+
+>
+     SELECT DISTINCT
+         table_catalog,
+         table_schema,
+         table_name
+     FROM system.information_schema.columns
+     WHERE LOWER(column_name) RLIKE
+         'email|mail|phone|telephone|mobile|firstname|lastname|birthdate|address';
+>
+Cette méthode permet de détecter des candidats PII, mais elle ne constitue pas une preuve de présence de données personnelles.
+
+Par exemple, une colonne customer_id peut contenir un identifiant technique ou un identifiant directement rattachable à une personne.
+
+**C- Technique 3 – Utiliser les fonctionnalités de classification automatique Databricks**
+
+Point important : la détection automatique doit être complétée par une validation métier et, lorsque nécessaire, une analyse du contenu réel des colonnes. Les noms de colonnes seuls ne permettent pas de conclure.
+
+**D- Technique 4 – Croisement des résultats pour identifier les tables ANO-05**
+
+C'est l'étape centrale du contrôle.
+
+Il faut croiser trois informations :
+
+- La présence de données PII.
+
+- L'absence de description SQL.
+
+- L'absence de Data Owner.
+
+Le résultat doit contenir uniquement les tables qui répondent aux trois critères.
+
+L'exemple suivant suppose que :
+
+- Les tags PII sont portés par les colonnes.
+
+- Le Data Owner est identifié par un tag de table data_owner.
+
+- La description de la table est stockée dans comment.
+
+
+>
+     WITH pii_tables AS (
+         SELECT DISTINCT
+             catalog_name,
+             schema_name,
+             table_name
+         FROM system.information_schema.column_tags
+         WHERE LOWER(tag_name) = 'pii'
+           AND LOWER(tag_value) = 'true'
+     ),
+
+     table_metadata AS (
+         SELECT
+             table_catalog,
+             table_schema,
+             table_name,
+             comment
+         FROM system.information_schema.tables
+         WHERE table_type = 'BASE TABLE'
+     ),
+
+     owner_metadata AS (
+         SELECT DISTINCT
+           catalog_name,
+           schema_name,
+           table_name
+         FROM system.information_schema.table_tags
+         WHERE LOWER(tag_name) = 'data_owner'
+           AND TRIM(tag_value) <> ''
+     )
+
+     SELECT
+          t.table_catalog,
+          t.table_schema,
+          t.table_name,
+          t.comment AS table_description,
+          CASE
+              WHEN t.comment IS NULL
+                OR TRIM(t.comment) = ''
+              THEN 'NON'
+              ELSE 'OUI'
+           END AS has_description,
+          CASE
+              WHEN o.table_name IS NULL
+              THEN 'NON'
+              ELSE 'OUI'
+          END AS has_data_owner,
+          'ANO-05' AS control_id,
+          'HIGH' AS severity
+      FROM table_metadata t
+
+       INNER JOIN pii_tables p
+           ON t.table_catalog = p.catalog_name
+           AND t.table_schema = p.schema_name
+           AND t.table_name = p.table_name
+
+      LEFT JOIN owner_metadata o
+          ON t.table_catalog = o.catalog_name
+          AND t.table_schema = o.schema_name
+          AND t.table_name = o.table_name
+
+      WHERE
+          (t.comment IS NULL OR TRIM(t.comment) = '')
+          AND o.table_name IS NULL;
+>
+**Résultat attendu :**
+
+Identifier manuellement les tables pour lesquelles :
+
+- La description est absente ou vide
+
+- Le propriétaire métier(Owner) n'est pas renseigné
+
+- Des colonnes contiennent des informations personnelles
+
+<img width="964" height="292" alt="image" src="https://github.com/user-attachments/assets/33ba0517-a518-4cc8-b263-506ac648dffd" />
+
+La troisième ligne est à traiter selon le périmètre exact du contrôle : elle ne répond pas au critère « sans Data Owner », mais présente tout de même un défaut documentaire.
 
 **Action ACT-04 :** revue avec les Data Owners et mise à jour de ref_data_owners.
+
+<img width="1041" height="423" alt="image" src="https://github.com/user-attachments/assets/b1348ac6-1a1d-431c-b869-8c3f69eef8bf" />
+
+>
+     --Exemple de correction dans Databricks 
+     COMMENT ON TABLE
+     catalog_name.schema_name.customers
+     IS 'Table contenant les informations personnelles des clients, utilisée pour la gestion de la relation client.';
+>
+
+
+>
+     --Pour le Data Owner, si vous retenez une convention de tagging
+     ALTER TABLE
+     catalog_name.schema_name.customers
+     SET TAGS ('data_owner' = 'customer_management');
+>
+La valeur doit correspondre à un responsable métier reconnu dans votre référentiel de gouvernance.
 
 ### ANO-06 — Absence de Row Filter
 

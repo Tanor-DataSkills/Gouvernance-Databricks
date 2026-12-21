@@ -58,10 +58,61 @@ Un dossier de pré-audit contenant :
 
 ### 2.1 Identifier les environnements
 
-Avant de commencer, identifier les workspaces et leur correspondance avec les environnements(Recenser les workspaces concernés).
+Avant de commencer, identifier les workspaces et leur correspondance avec les environnements.
 
 Dans votre script, les valeurs suivantes sont des exemples à confirmer :
 
-<img width="918" height="465" alt="image" src="https://github.com/user-attachments/assets/a6f91e1c-fd7f-4226-8a11-8e6305f411bf" />
+
+<img width="811" height="167" alt="image" src="https://github.com/user-attachments/assets/0a8dba97-274f-47e3-8ab1-25244fd7a223" />
+
 
 Ne pas considérer ces identifiants comme des valeurs réelles tant qu'ils n'ont pas été vérifiés dans l'Account Console.
+
+### 2.2 Vérifier les prérequis techniques
+
+Dans Databricks :
+
+- Account Console : vérifier le metastore et les workspaces associés.
+
+- Unity Catalog : vérifier les catalogues et les permissions.
+
+- Workspace Admin : vérifier les configurations de sécurité.
+
+- System Tables : vérifier les schémas accessibles.
+
+- Jobs & Workflows : vérifier les identités d'exécution.
+
+- Storage : vérifier les emplacements externes et les formats de stockage.
+
+Les System Tables à privilégier sont :
+
+<img width="893" height="274" alt="image" src="https://github.com/user-attachments/assets/07750c66-511f-4721-931a-93c5f5edf4a6" />
+
+La disponibilité exacte des tables dépend des fonctionnalités activées, de la région et des droits accordés.
+
+### 2.3 Convention de conservation des preuves
+
+Je recommande de créer un dossier de preuves avec cette organisation :
+
+<img width="566" height="827" alt="image" src="https://github.com/user-attachments/assets/c47aa73c-e0d5-4732-ae69-ca9345737402" />
+
+---
+
+> [!NOTE]
+> Pour chaque preuve, conserver :
+
+- Date et heure de l'extraction.
+
+- Workspace concerné.
+
+- Catalogue, schéma ou table concerné.
+
+- Identité ayant réalisé l'extraction.
+
+- Requête SQL ou API utilisée.
+
+- Résultat brut non modifié.
+
+- Identifiant de l'anomalie associée.
+
+Éviter de stocker inutilement des données personnelles ou des extraits de données métier dans les preuves. Les métadonnées et les traces d'accès suffisent généralement.

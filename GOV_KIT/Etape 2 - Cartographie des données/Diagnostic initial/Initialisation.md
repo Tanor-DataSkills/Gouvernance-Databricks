@@ -2,6 +2,21 @@
 
 L'objectif est de construire un état initial de gouvernance vérifiable, à partir des informations du Account Databricks, des métadonnées Unity Catalog, des permissions, des bindings des workspaces et des journaux d'audit.
 
+Nous devons créer un dossier de pré-audit contenant :
+
+1- Les extractions SQL brutes
+
+- Les captures d'écran des configurations Databricks
+
+- Les résultats des contrôles
+
+- Le registre initial des anomalies
+
+- Le plan d'actions proposé
+
+La liste des points restant à valider avec les métiers et les administrateurs.
+
+
 Je recommande de ne pas exécuter directement les deux MERGE fournis sans une étape préalable de détection et de qualification.
 
 ### Préparer l'environnement de diagnostic

@@ -37,7 +37,8 @@ Le script 00_socle.sql couvre plusieurs dimensions de gouvernance. Je recommande
 
 <img width="918" height="465" alt="image" src="https://github.com/user-attachments/assets/a1ae293d-e4ed-49a6-8a2b-5db1bce5d661" />
 
-Résultat attendu:
+> [!NOTE]
+> Résultat attendu
 
 Un dossier de pré-audit contenant :
 
@@ -51,4 +52,16 @@ Un dossier de pré-audit contenant :
 
 5- Le plan d'actions proposé
 
-6- La liste des points restant à valider avec les métiers et les administrateurs.
+6- La liste des points restant à valider avec les métiers et les administrateurs
+
+## 2. Préparer l'environnement et les preuves
+
+### 2.1 Identifier les environnements
+
+Avant de commencer, identifier les workspaces et leur correspondance avec les environnements(Recenser les workspaces concernés).
+
+Dans votre script, les valeurs suivantes sont des exemples à confirmer :
+
+<img width="918" height="465" alt="image" src="https://github.com/user-attachments/assets/a6f91e1c-fd7f-4226-8a11-8e6305f411bf" />
+
+Ne pas considérer ces identifiants comme des valeurs réelles tant qu'ils n'ont pas été vérifiés dans l'Account Console.

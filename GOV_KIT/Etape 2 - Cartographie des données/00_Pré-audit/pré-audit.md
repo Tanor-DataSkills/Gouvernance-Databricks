@@ -1,1 +1,54 @@
 
+# Pré-audit Databricks Unity Catalog – Gouvernance C01
+
+## État des lieux avant exécution de 00_socle.sql
+
+L'objectif est de réaliser un pré-audit technique et organisationnel de l'existant, avant tout déploiement du socle de gouvernance, afin de :
+
+1- Identifier les objets Databricks déjà existants et éviter les conflits avec les futurs objets.
+
+2- Contrôler les permissions, les propriétaires, les bindings des workspaces et les expositions de données.
+
+3- Détecter les écarts de gouvernance correspondant aux anomalies ANO-01 à ANO-08 prévues dans 00_socle.sql.
+
+4- Identifier les anomalies supplémentaires non prévues dans le script.
+
+5- Constituer un premier registre ref_anomalies_registre, avec des preuves vérifiables et des actions de remédiation.
+
+6- Préparer l'exécution du socle sans modifier prématurément les droits ou les données existantes.
+
+7- Lors d'une nouvelle anomalie : il suffit d'insérer une ligne dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies.
+
+Principe essentiel : le pré-audit doit être réalisé en lecture seule. On ne crée pas encore le catalogue prod_governance, on ne modifie aucun droit et on ne corrige aucune anomalie pendant cette phase.
+
+Il faut distinguer trois types de constats :
+
+- Anomalie confirmée : preuve technique suffisante.
+
+- Anomalie suspectée : indice nécessitant une validation complémentaire.
+
+- Contrôle non réalisable : manque de privilèges, de visibilité ou de données d'audit.
+
+Il est important de ne pas inscrire automatiquement les huit anomalies de démonstration du script comme des anomalies réelles. Elles doivent être vérifiées dans l'environnement cible.
+
+## 1. Périmètre du pré-audit
+
+Le script 00_socle.sql couvre plusieurs dimensions de gouvernance. Je recommande de structurer le pré-audit entre 8 à 10 axes.
+
+<img width="918" height="465" alt="image" src="https://github.com/user-attachments/assets/a1ae293d-e4ed-49a6-8a2b-5db1bce5d661" />
+
+Résultat attendu:
+
+Un dossier de pré-audit contenant :
+
+1- Les extractions SQL brutes
+
+2- Les captures d'écran des configurations Databricks
+
+3- Les résultats des contrôles
+
+4- Le registre initial des anomalies
+
+5- Le plan d'actions proposé
+
+6- La liste des points restant à valider avec les métiers et les administrateurs.

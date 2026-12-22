@@ -276,3 +276,16 @@ L'anomalie ANO_MISSING_RLS est confirmée lorsqu'aucun mécanisme de cloisonneme
 - Résultats des contrôles de permissions.
 - Résultats des tests d'accès inter-usines.
 - Identification des tables et utilisateurs concernés.
+
+
+L'anomalie est Absence confirmée de cloisonnement est confirmé si:
+
+- Aucun Row Filter.
+
+- Aucune politique ABAC restrictive.
+
+- Aucune vue sécurisée ou séparation alternative.
+
+- Un utilisateur peut consulter les données des autres usines.
+
+Conclusion : ANO_MISSING_RLS confirmé.Il faut enregistrer l'information dans la table 

@@ -288,5 +288,5 @@ L'anomalie est Absence confirmée de cloisonnement est confirmé si:
 
 - Un utilisateur peut consulter les données des autres usines.
 
-> [!TIP]
-> Conclusion : ANO_MISSING_RLS confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies.
+> [!IMPORTANT]
+> **Conclusion :** ANO_MISSING_RLS confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.

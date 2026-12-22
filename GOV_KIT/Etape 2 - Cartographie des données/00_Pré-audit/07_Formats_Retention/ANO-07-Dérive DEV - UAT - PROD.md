@@ -26,3 +26,37 @@ Principe du contrôle : DEV, UAT et PROD doivent être alignés sur une même ve
 De façon plus claire il ne doit y avoir une table créée directement dans PROD sans passer par DEV et UAT.
 
 ## 2. Techniques de contrôle à utiliser
+
+Je recommande de combiner cinq techniques complémentaires pour obtenir des éléments de preuve fiables.
+
+### Technique 1 — Inspection du Catalog Explorer
+
+Objectif : vérifier visuellement que les objets critiques existent dans les trois environnements et possèdent les mêmes caractéristiques structurelles.
+
+Où regarder ?
+
+Dans Databricks :
+
+- Ouvrir le workspace DEV.
+
+- Accéder à Catalog Explorer.
+
+- Sélectionner le catalogue et les schémas concernés.
+
+- Identifier les tables, vues et autres objets critiques.
+
+Répéter l'opération dans UAT et PROD.
+
+<img width="956" height="468" alt="image" src="https://github.com/user-attachments/assets/e1b59485-31c1-455b-b7e3-ca31299abf5d" />
+
+**Éléments de preuve à collecter :**
+
+- Captures d'écran du Catalog Explorer dans les trois environnements.
+
+- Liste des objets présents dans chaque environnement.
+
+- Liste des objets manquants ou supplémentaires.
+
+- Identification des différences de structure.
+
+<img width="896" height="242" alt="image" src="https://github.com/user-attachments/assets/fa5974fc-a83c-47b3-9d30-b4753c8ea32b" />

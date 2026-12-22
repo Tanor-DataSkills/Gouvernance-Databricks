@@ -314,3 +314,10 @@ La requête ci-dessous permet de lister l'ensemble des MASK column appliquées s
 <img width="1302" height="204" alt="image" src="https://github.com/user-attachments/assets/49f3a5c2-4d55-4bef-9b4f-5b854ef67333" />
 
 Si aucun masque n’est encore déployé dans votre environnement, la requête renvoie 0 ligne.
+
+> [!NOTE]
+> ABAC Policies
+
+Vérifier également les éventuelles politiques ABAC (Attribute-Based Access Control) associées au catalogue ou au schéma. Ces politiques peuvent appliquer des restrictions de lignes sans qu'un Row Filter soit directement attaché à chaque table. Databricks recommande cette approche pour centraliser les règles de filtrage sur plusieurs tables. 
+
+<img width="913" height="537" alt="image" src="https://github.com/user-attachments/assets/495a597a-9d82-449b-96c8-82e8f8b35d75" />

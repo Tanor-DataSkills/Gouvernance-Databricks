@@ -132,6 +132,137 @@ Si aucun filtre n'est configuré, noter explicitement cette absence.
 
 Vérifier également les éventuelles politiques ABAC (Attribute-Based Access Control) associées au catalogue ou au schéma. Ces politiques peuvent appliquer des restrictions de lignes sans qu'un Row Filter soit directement attaché à chaque table. Databricks recommande cette approche pour centraliser les règles de filtrage sur plusieurs tables. 
 
+<img width="913" height="537" alt="image" src="https://github.com/user-attachments/assets/495a597a-9d82-449b-96c8-82e8f8b35d75" />
+
+### Technique 4 — Vérification des fonctions de sécurité SQL
+
+Un Row Filter Databricks repose notamment sur une fonction SQL (UDF) qui détermine quelles lignes peuvent être consultées.
+
+Pour identifier les fonctions associées, utiliser les résultats de INFORMATION_SCHEMA.ROW_FILTERS.
+
+Puis examiner la définition de chaque fonction : à répéter pour chaque fonction row_filter identifiée dans Technique 2
+ 
+>
+     DESCRIBE FUNCTION EXTENDED
+     production.security.filter_by_plant;
+>
+
+<img width="855" height="693" alt="image" src="https://github.com/user-attachments/assets/ff286d61-fd7b-4d86-84d0-52bb1fd1b2b4" />
+
+
+Vérifier que la logique prend en compte :
+
+- L'identité de l'utilisateur connecté.
+
+- Les groupes auxquels il appartient.
+
+- Les usines autorisées.
+
+- La colonne identifiant l'usine dans la table.
+
+Par exemple, une fonction de filtrage doit conceptuellement appliquer la règle suivante :
+
+Utilisateur A → Usine 01
+
+Utilisateur B → Usine 02
+
+Utilisateur C → Usines 01 et 02
+
+L'objectif est de s'assurer que le filtrage repose sur les habilitations réelles et non sur une simple condition statique.
+
+## 4. Contrôle des permissions et des habilitations(droit de select pour chaque groupe sur une table)
+
+L'absence de Row Filter ne suffit pas pour conclure à une absence totale de cloisonnement. En effet même si le rls est créé et attaché à une table mais que les groupes n'ont pas les grants(autorisation différentes de SELECT) qu'il faut alors le cloisonnement sera absent.
+
+Il faut examiner les droits accordés aux utilisateurs et aux groupes avec SHOW GRANTS.
+
+Exécuter :
+
+>
+   SHOW GRANTS ON TABLE
+   production.oee.indicateurs_oee;
+>
+
+<img width="1103" height="708" alt="image" src="https://github.com/user-attachments/assets/979d5205-6a4a-450d-a73c-66ac7739f00d" />
+
+Identifier les groupes qui possèdent le droit SELECT(Les groupes doivent avoir un droit de SELECT sur chaque table ou view  de fait).
+
+Il faut également vérifier si les utilisateurs accèdent aux données par des vues SQL spécifiques.
+
+En effet, une vue peut intégrer une restriction de données sans Row Filter sur la table source.
+
+Conclusion intermédiaire : l'analyse doit couvrir les tables, les vues, les Row Filters, les politiques ABAC et les permissions Unity Catalog.
+
+## 5. Test SQL pour confirmer l'efficacité du cloisonnement
+
+Cette étape est indispensable : il ne suffit pas de constater la présence d'un filtre dans les métadonnées. Il faut vérifier son comportement réel.
+
+En quelque sorte il faut vérifier si les RLS constatés produisent effectivement les résultats escomptés; il faut exécuter des requêtes SQL avec plusieurs comptes utilisateurs afin de vérifier les données réellement accessibles.
+Il faut appliquer 3 types de tests:
+
+### Test A — Identifier les données accessibles par utilisateur
+
+Exécuter la requête avec un compte utilisateur de l'usine 01 :
+
+>
+    SELECT
+        plant_id,
+        COUNT(*) AS nb_enregistrements
+    FROM production.oee.indicateurs_oee
+    GROUP BY plant_id
+    ORDER BY plant_id;
+>
+
+Résultat attendu si le cloisonnement fonctionne :
+
+<img width="860" height="173" alt="image" src="https://github.com/user-attachments/assets/bb148e1a-b290-4542-bdc1-0829256867de" />
+
+Résultat potentiellement révélateur d'une anomalie :
+
+<img width="866" height="262" alt="image" src="https://github.com/user-attachments/assets/79442a4b-0535-4acb-aed9-ec6cb17b7c65" />
+
+Le test doit être exécuté avec un véritable compte utilisateur représentatif, et non uniquement avec un compte administrateur.
+
+### Test B — Comparer les résultats entre deux utilisateurs
+
+Réaliser le même test avec :
+
+- Un utilisateur autorisé uniquement sur l'usine 01.
+
+- Un utilisateur autorisé uniquement sur l'usine 02.
+
+- Un administrateur autorisé sur toutes les usines.
+
+Vérifier que chaque utilisateur dispose exclusivement de son périmètre autorisé.
+
+> [!NOTE]
+> Attention : deux utilisateurs différents doivent ouvrir leurs propres sessions Databricks. Modifier simplement une variable SQL ne permet pas de simuler leur identité réelle.
+
+## Test C — Vérifier l'accès direct à la table source
+
+Il faut également vérifier que les utilisateurs ne peuvent pas contourner les restrictions en interrogeant directement la table physique.
+
+Exemple :
+
+>
+    SELECT *
+    FROM production.oee.indicateurs_oee
+    WHERE plant_id = 'USINE_02';
+>
+
+**Ce test doit être réalisé avec le compte de l'utilisateur autorisé uniquement sur l'usine 01.**
+
+> [!NOTE]
+> **Résultat attendu :** aucune donnée de l'usine 02 ne doit être retournée.
+
+Si les données sont retournées, il existe un risque de cloisonnement insuffisant.
+
+<img width="900" height="492" alt="image" src="https://github.com/user-attachments/assets/d32d7c12-0fa8-4b7d-a3a1-fb8ee1fe5a6e" />
+
+
+<img width="919" height="706" alt="image" src="https://github.com/user-attachments/assets/bdeacfef-db23-476f-8026-4b8a23ca347d" />
+
+
 
 ## Condition de déclaration de l'anomalie :
 

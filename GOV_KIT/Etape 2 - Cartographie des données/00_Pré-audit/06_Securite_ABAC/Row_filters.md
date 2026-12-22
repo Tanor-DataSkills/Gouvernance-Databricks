@@ -10,6 +10,14 @@ Il faut donc vérifier l'existence et l'efficacité des mécanismes de sécurit�
 
 Point important : l'absence de filtre RLS ne signifie pas automatiquement qu'une vulnérabilité est exploitable. Il faut également vérifier si le cloisonnement est assuré par un autre mécanisme, par exemple des tables ou des vues distinctes avec des permissions spécifiques.
 
+Principe de gouvernance:
+
+- Cloisonnement logique des données.
+
+- Contrôle d'accès au niveau des lignes.
+
+- Moindre privilège.
+
 ## 2- Démarche de vérification :
 
 1- Identifier les tables et vues de production contenant les indicateurs OEE.

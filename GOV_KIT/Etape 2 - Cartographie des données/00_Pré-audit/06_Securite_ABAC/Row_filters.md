@@ -290,3 +290,27 @@ L'anomalie est Absence confirmée de cloisonnement est confirmé si:
 
 > [!IMPORTANT]
 > **Conclusion :** ANO_MISSING_RLS confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
+
+
+On peut élargir le pré_audit sur le masking column et ABAC Policies
+
+> [!NOTE]
+> Column Masks
+
+La requête ci-dessous permet de lister l'ensemble des MASK column appliquées sur les tables
+
+>
+     SELECT
+         table_catalog,
+         table_schema,
+         table_name,
+         column_name,
+         mask_name,
+         using_columns
+     FROM system.information_schema.column_masks
+     ORDER BY table_catalog, table_schema, table_name, column_name;
+>
+
+<img width="1302" height="204" alt="image" src="https://github.com/user-attachments/assets/49f3a5c2-4d55-4bef-9b4f-5b854ef67333" />
+
+Si aucun masque n’est encore déployé dans votre environnement, la requête renvoie 0 ligne.

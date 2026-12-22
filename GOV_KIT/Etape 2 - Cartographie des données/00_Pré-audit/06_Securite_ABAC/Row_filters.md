@@ -33,6 +33,104 @@ Point important : l'absence de filtre RLS ne signifie pas automatiquement qu'une
 
 Objectif : identifier les tables qui contiennent les indicateurs OEE et vérifier si elles disposent d'un attribut permettant de distinguer les usines.
 
+Dans Databricks exécutez la requête ci-dessous pour identifier les fact_table présent dans le schéma oee:
+
+>
+     SHOW TABLES IN production.oee;
+>
+
+Puis, pour chaque table de fait identifiée :
+
+>
+     DESCRIBE TABLE EXTENDED production.oee.indicateurs_oee;
+>
+
+Rechercher notamment les colonnes suivantes :
+
+- plant_id
+
+- plant_code
+
+- factory_id
+
+- site_id
+
+- usine
+
+<img width="1031" height="435" alt="image" src="https://github.com/user-attachments/assets/bb83189a-7a8b-4e81-9566-e5ad94b5cbe4" />
+
+
+La présence d'une colonne plant_id ne constitue pas une protection. Elle permet simplement de disposer d'un critère de filtrage.
+
+### Technique 2 — Vérification de l'existence des Row Filters
+
+C'est le contrôle SQL le plus important pour ANO-06.
+
+Avec Unity Catalog, Databricks expose une vue système permettant de consulter les filtres de lignes configurés sur les tables : INFORMATION_SCHEMA.ROW_FILTERS.
+
+>
+    SELECT
+        CATALOG_NAME,
+        SCHEMA_NAME,
+        TABLE_NAME,
+        FILTER_CATALOG,
+        FILTER_SCHEMA,
+        FILTER_NAME,
+        FILTER_COL_USAGE
+    FROM production.INFORMATION_SCHEMA.ROW_FILTERS
+    ORDER BY SCHEMA_NAME, TABLE_NAME;
+>
+
+Interprétation des résultats :
+
+<img width="884" height="208" alt="image" src="https://github.com/user-attachments/assets/15b2cb55-f429-4c81-9f32-e65187a59ecb" />
+
+Il faut notamment vérifier que les tables contenant les données OEE disposent bien d'un filtre associé à une fonction de sécurité.
+
+Il faut notamment vérifier que les tables contenant les données OEE disposent bien d'un filtre associé à une fonction de sécurité.
+
+Attention : cette vue ne présente que les relations sur lesquelles l'utilisateur exécutant la requête possède les permissions nécessaires. Une absence de résultat ne prouve donc pas, à elle seule, l'absence globale de RLS.
+
+### Technique 3 — Vérification manuelle dans Catalog Explorer
+
+Il faut effectuer cette vérification avec un compte disposant d'une visibilité suffisante sur le catalogue.
+
+Cette vérification permet de compléter les résultats SQL.
+
+Dans Databricks :
+
+1- Ouvrir Catalog.
+
+2- Sélectionner le catalogue de production.
+
+3- Ouvrir le schéma contenant les tables OEE.
+
+4- Sélectionner une table.
+
+5- Accéder à l'onglet Overview.
+
+6- Rechercher la section Row filter.
+
+7- Vérifier si une fonction de filtrage est associée à la table.
+
+Pour chaque table, relever :
+
+- La présence ou l'absence d'un Row Filter.
+
+- Le nom de la fonction SQL associée.
+
+- Les colonnes utilisées par cette fonction.
+
+- Les conditions d'accès définies dans la fonction.
+
+<img width="926" height="472" alt="image" src="https://github.com/user-attachments/assets/bfec6742-c057-4d47-ac9a-abcd1aa9cd33" />
+
+
+Si aucun filtre n'est configuré, noter explicitement cette absence.
+
+### Point complémentaire : 
+
+Vérifier également les éventuelles politiques ABAC (Attribute-Based Access Control) associées au catalogue ou au schéma. Ces politiques peuvent appliquer des restrictions de lignes sans qu'un Row Filter soit directement attaché à chaque table. Databricks recommande cette approche pour centraliser les règles de filtrage sur plusieurs tables. 
 
 
 ## Condition de déclaration de l'anomalie :

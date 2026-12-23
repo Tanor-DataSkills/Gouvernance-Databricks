@@ -96,7 +96,7 @@ Il faut au préalable identifier les tables et colonnes critiques(concernées):
 >
 
 
-Résultat attendu:
+### Résultat attendu:
 
 <img width="992" height="433" alt="image" src="https://github.com/user-attachments/assets/76989f66-2543-498e-8dc0-41a208fdbb56" />
 
@@ -164,7 +164,7 @@ Résultat attendu:
          table_name, ordinal_position;
 >
 
-Resultat attendu:
+### Resultat attendu:
 
 <img width="891" height="436" alt="image" src="https://github.com/user-attachments/assets/a14a190e-72c4-49aa-9e56-941bfe6d89fb" />
 
@@ -198,7 +198,9 @@ Resultat attendu:
 
 <img width="935" height="586" alt="image" src="https://github.com/user-attachments/assets/6aee826f-73a2-45a4-8f92-b1f11d9fef4a" />
 
-> [!IMPORTANT]
-> **Conclusion :** ANO-07 — Contrôle de la dérive DEV / UAT / PROD confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
+
+# Conclusion :
+
+ANO-07 — Contrôle de la dérive DEV / UAT / PROD confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
 
 

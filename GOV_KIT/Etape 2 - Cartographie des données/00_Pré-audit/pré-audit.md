@@ -57,20 +57,6 @@ Un dossier de pré-audit contenant :
 
 6- La liste des points restant à valider avec les métiers et les administrateurs
 
-> [!IMPORTANT]
->  **Constat & validation:** Après collecte des preuves du pré-audit on rempli les onglets 09_Registre_Anomalies et 10_Plan_Recommandations de notre fichier SQL puis organiser un point de validation de ces anomalies et proposition d'actions.
-
-**registre initial des anomalies**
-
-<img width="1854" height="305" alt="image" src="https://github.com/user-attachments/assets/209aadf1-a1d3-476b-9507-dff3b6acb758" />
-
-**Plan d'action**
-
-<img width="1858" height="303" alt="image" src="https://github.com/user-attachments/assets/d12dd4a4-6dd8-4629-bdfd-f27b6e2fa92f" />
-
-La synthèse du patrimoine et le suivi de validation sont gérés depuis l'onglet 01_synthese&validation du fichier excel 
-
-<img width="1874" height="391" alt="image" src="https://github.com/user-attachments/assets/2d8a8c88-7d23-4797-943f-1e38f27ec9b9" />
 
 ## 2. Préparer l'environnement et les preuves
 
@@ -116,6 +102,29 @@ Je recommande de créer un dossier de preuves avec cette organisation :
 <img width="566" height="827" alt="image" src="https://github.com/user-attachments/assets/c47aa73c-e0d5-4732-ae69-ca9345737402" />
 
 ---
+
+
+# Conclusion
+
+La phase de pré-audit est la première chose à faire dans un projet de gouvernance Databricks afin d'avoir une cartographie initial de l'environnement. Ce pré-audit doit être prouvé par des document de preuve et présenté aux autres équipes pour obtenir leur validation du diagnostique et des actions de correction proposées.
+
+Après collecte des preuves du pré-audit on rempli les onglets 09_Registre_Anomalies et 10_Plan_Recommandations de notre fichier SQL puis organiser un point de validation de ces anomalies et proposition d'actions.
+
+**registre initial des anomalies**
+
+<img width="1854" height="305" alt="image" src="https://github.com/user-attachments/assets/209aadf1-a1d3-476b-9507-dff3b6acb758" />
+
+**Plan d'action**
+
+<img width="1858" height="303" alt="image" src="https://github.com/user-attachments/assets/d12dd4a4-6dd8-4629-bdfd-f27b6e2fa92f" />
+
+
+**Synthes & Validation**
+
+La synthèse du patrimoine et le suivi de validation sont gérés depuis l'onglet 01_synthese&validation du fichier excel 
+
+<img width="1874" height="391" alt="image" src="https://github.com/user-attachments/assets/2d8a8c88-7d23-4797-943f-1e38f27ec9b9" />
+
 
 > [!NOTE]
 > Pour chaque preuve, conserver :

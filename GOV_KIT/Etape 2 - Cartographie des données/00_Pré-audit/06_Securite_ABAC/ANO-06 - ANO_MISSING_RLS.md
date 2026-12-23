@@ -102,6 +102,7 @@ Avec Unity Catalog, Databricks expose une vue système permettant de consulter l
 
 > [!NOTE]
 > Le périmètre doit couvrir les Fact_table recensées au départ
+> 
 > Attention : cette vue ne présente que les relations sur lesquelles l'utilisateur exécutant la requête possède les permissions nécessaires. Une absence de résultat ne prouve donc pas, à elle seule, l'absence globale de RLS.
 
 ### Technique 3 — Vérification manuelle dans Catalog Explorer
@@ -110,7 +111,7 @@ Il faut effectuer cette vérification avec un compte disposant d'une visibilité
 
 Cette vérification permet de compléter les résultats SQL.
 
-Dans Databricks :
+### Dans Databricks :
 
 1- Ouvrir Catalog.
 

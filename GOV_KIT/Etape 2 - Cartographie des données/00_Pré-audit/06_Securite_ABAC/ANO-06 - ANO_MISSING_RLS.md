@@ -39,18 +39,22 @@ Principe de gouvernance:
 
 ### Technique 1 — Inspection des tables de production
 
-Objectif : identifier les tables qui contiennent les indicateurs OEE et vérifier si elles disposent d'un attribut permettant de distinguer les usines.
+**Objectif :**
 
-Dans Databricks exécutez la requête ci-dessous pour identifier les fact_table présent dans le schéma oee:
+Recenser les tables qui contiennent les indicateurs OEE(Fact tables) et vérifier si elles disposent d'un attribut permettant de distinguer les usines.
+
+On peut se renseigner directement auprès des équipes ou executer directement dans Databricks la requête ci-dessous pour identifier les fact_table présent dans le schéma oee:
 
 >
+    --Requête à appliquer sur le schéma qui alimente les dashboards
      SHOW TABLES IN production.oee;
 >
 
 Puis, pour chaque table de fait identifiée :
 
 >
-     DESCRIBE TABLE EXTENDED production.oee.indicateurs_oee;
+    --Pour chaque Fact table recensé on identifie la colonne clé usine
+    DESCRIBE TABLE EXTENDED production.oee.indicateurs_oee;
 >
 
 Rechercher notamment les colonnes suivantes :
@@ -178,7 +182,7 @@ Utilisateur C → Usines 01 et 02
 
 L'objectif est de s'assurer que le filtrage repose sur les habilitations réelles et non sur une simple condition statique.
 
-## 4. Contrôle des permissions et des habilitations(droit de select pour chaque groupe sur une table)
+## 4. Contrôle des permissions et des habilitations (droit de select pour chaque groupe sur une Fact_table)
 
 L'absence de Row Filter ne suffit pas pour conclure à une absence totale de cloisonnement. En effet même si le rls est créé et attaché à une table mais que les groupes n'ont pas les grants(autorisation différentes de SELECT) qu'il faut alors le cloisonnement sera absent.
 
@@ -187,11 +191,17 @@ Il faut examiner les droits accordés aux utilisateurs et aux groupes avec SHOW 
 Exécuter :
 
 >
+   --Requête à exécuter pour voir les privilège sur chaque Fact_table
    SHOW GRANTS ON TABLE
    production.oee.indicateurs_oee;
 >
 
-<img width="1103" height="708" alt="image" src="https://github.com/user-attachments/assets/979d5205-6a4a-450d-a73c-66ac7739f00d" />
+### Résultat attendu
+
+Pour chaque Fact table il faut recenser les privilèges accordés pour chaque groupe d'utilisateurs:
+
+<img width="1416" height="398" alt="image" src="https://github.com/user-attachments/assets/ec525128-a0d2-466c-9e31-9d0100283514" />
+
 
 Identifier les groupes qui possèdent le droit SELECT(Les groupes doivent avoir un droit de SELECT sur chaque table ou view  de fait).
 

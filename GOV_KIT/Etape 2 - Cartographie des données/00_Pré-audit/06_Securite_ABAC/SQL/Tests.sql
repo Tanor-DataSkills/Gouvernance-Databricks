@@ -1,5 +1,6 @@
 
 --Tests A&B
+--A- Identifier les données accessibles par utilisateur
 SELECT
     plant_id,
     COUNT(*) AS nb_enregistrements

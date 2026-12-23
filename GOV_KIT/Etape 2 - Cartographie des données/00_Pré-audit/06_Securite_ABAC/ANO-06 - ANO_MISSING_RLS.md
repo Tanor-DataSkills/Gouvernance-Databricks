@@ -202,6 +202,7 @@ Pour chaque Fact table il faut recenser les privilèges accordés pour chaque gr
 
 <img width="1416" height="398" alt="image" src="https://github.com/user-attachments/assets/ec525128-a0d2-466c-9e31-9d0100283514" />
 
+### Interprétation:
 
 Identifier les groupes qui possèdent le droit SELECT(Les groupes doivent avoir un droit de SELECT sur chaque table ou view  de fait).
 
@@ -209,7 +210,9 @@ Il faut également vérifier si les utilisateurs accèdent aux données par des 
 
 En effet, une vue peut intégrer une restriction de données sans Row Filter sur la table source.
 
-Conclusion intermédiaire : l'analyse doit couvrir les tables, les vues, les Row Filters, les politiques ABAC et les permissions Unity Catalog.
+### Conclusion intermédiaire : 
+
+l'analyse doit couvrir les tables, les vues, les Row Filters, les politiques ABAC et les permissions Unity Catalog.
 
 ## 5. Test SQL pour confirmer l'efficacité du cloisonnement
 

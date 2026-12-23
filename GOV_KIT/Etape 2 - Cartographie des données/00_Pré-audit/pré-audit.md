@@ -51,15 +51,22 @@ Un dossier de pré-audit contenant :
 
 3- Les résultats des contrôles
 
-4- Le registre initial des anomalies
+4- Le registre initial des anomalies(utiliser l'onglet 09_Registre_Anomalies de notre fichier excel(pré-rempli à la main en pré-audit)
 
-5- Le plan d'actions proposé
+5- Le plan d'actions proposé(utiliser l'onglet 10_Plan_Recommandations de notre fichier excel(pré-rempli à la main en pré-audit)
 
 6- La liste des points restant à valider avec les métiers et les administrateurs
 
 > [!IMPORTANT]
->
->  **Constat & validation:** Une fois le constat des  8 anomalies est fait(pré-audit) il faut organiser un point avec les autres pour validation.
+>  **Constat & validation:** Après collecte des preuves du pré-audit on rempli les onglets 09_Registre_Anomalies et 10_Plan_Recommandations de notre fichier SQL puis organiser un point de validation de ces anomalies et proposition d'actions.
+
+**registre initial des anomalies**
+
+<img width="1854" height="305" alt="image" src="https://github.com/user-attachments/assets/209aadf1-a1d3-476b-9507-dff3b6acb758" />
+
+**Plan d'action**
+
+<img width="1858" height="303" alt="image" src="https://github.com/user-attachments/assets/d12dd4a4-6dd8-4629-bdfd-f27b6e2fa92f" />
 
 ## 2. Préparer l'environnement et les preuves
 
@@ -71,6 +78,7 @@ Dans votre script, les valeurs suivantes sont des exemples à confirmer :
 
 
 <img width="811" height="167" alt="image" src="https://github.com/user-attachments/assets/0a8dba97-274f-47e3-8ab1-25244fd7a223" />
+
 
 
 Ne pas considérer ces identifiants comme des valeurs réelles tant qu'ils n'ont pas été vérifiés dans l'Account Console.

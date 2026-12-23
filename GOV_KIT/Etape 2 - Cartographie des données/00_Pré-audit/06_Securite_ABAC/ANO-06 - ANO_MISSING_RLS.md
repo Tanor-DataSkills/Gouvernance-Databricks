@@ -88,15 +88,21 @@ Avec Unity Catalog, Databricks expose une vue système permettant de consulter l
     ORDER BY SCHEMA_NAME, TABLE_NAME;
 >
 
-Interprétation des résultats :
+### Résultat attendu:
 
-<img width="884" height="208" alt="image" src="https://github.com/user-attachments/assets/15b2cb55-f429-4c81-9f32-e65187a59ecb" />
+<img width="1474" height="404" alt="image" src="https://github.com/user-attachments/assets/cf9f5dbd-b61b-456c-afd6-05ff65417774" />
 
-Il faut notamment vérifier que les tables contenant les données OEE disposent bien d'un filtre associé à une fonction de sécurité.
+### Interprétation des résultats :
 
-Il faut notamment vérifier que les tables contenant les données OEE disposent bien d'un filtre associé à une fonction de sécurité.
+- Si une Fact_table apparait dans la sortie alors un ROW FILTER est associé cette table.
 
-Attention : cette vue ne présente que les relations sur lesquelles l'utilisateur exécutant la requête possède les permissions nécessaires. Une absence de résultat ne prouve donc pas, à elle seule, l'absence globale de RLS.
+- Si une Fact_table n'apparait pas dans la sortie cela signifie qu'aucun ROW FILTER visible n'est associé à cette table dans ce périmètre
+
+- Certaines Fact_tables apparaissent d'autres non alors la couverture RLS est potentiellement incomplète
+
+> [!NOTE]
+> Le périmètre doit couvrir les Fact_table recensées au départ
+> Attention : cette vue ne présente que les relations sur lesquelles l'utilisateur exécutant la requête possède les permissions nécessaires. Une absence de résultat ne prouve donc pas, à elle seule, l'absence globale de RLS.
 
 ### Technique 3 — Vérification manuelle dans Catalog Explorer
 

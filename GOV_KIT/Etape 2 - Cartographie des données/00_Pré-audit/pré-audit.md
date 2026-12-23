@@ -73,27 +73,65 @@ Dans votre script, les valeurs suivantes sont des exemples à confirmer :
 
 Ne pas considérer ces identifiants comme des valeurs réelles tant qu'ils n'ont pas été vérifiés dans l'Account Console.
 
-### 2.2 Vérifier les prérequis techniques
+### 2.2 Vérifier & préparer l'environnement de diagnostic (les prérequis techniques)
 
-Dans Databricks :
+Il faut des Contrôles préalables avant toute requête :
 
-- Account Console : vérifier le metastore et les workspaces associés.
+- Unity Catalog : Vérifier que le compte dispose des privilèges de consultation nécessaires.
 
-- Unity Catalog : vérifier les catalogues et les permissions.
+- Account Console : Identifier le metastore Unity Catalog associé aux workspaces.
 
-- Workspace Admin : vérifier les configurations de sécurité.
+- Unity Catalog : Vérifier la disponibilité des catalogues prod_manufacturing, prod_rd_qualite et prod_governance.
 
-- System Tables : vérifier les schémas accessibles.
+- System Tables : Vérifier que les tables système nécessaires sont activées et accessibles.
 
 - Jobs & Workflows : vérifier les identités d'exécution.
 
 - Storage : vérifier les emplacements externes et les formats de stockage.
 
-Les System Tables à privilégier sont :
+  Les System Tables à privilégier sont :
 
 <img width="893" height="274" alt="image" src="https://github.com/user-attachments/assets/07750c66-511f-4721-931a-93c5f5edf4a6" />
 
 La disponibilité exacte des tables dépend des fonctionnalités activées, de la région et des droits accordés.
+
+- Conserver les preuves : captures d'écran, résultats SQL, identifiants de jobs et horodatages.
+
+Exécuter d'abord :
+Dans un notebook Databricks SQL ou un notebook Python avec SQL Warehouse / cluster compatible Unity Catalog :
+
+>
+    -- 1. Identifier le contexte courant
+    SELECT
+        current_catalog() AS current_catalog,
+        current_schema() AS current_schema,
+        current_user() AS current_user;
+        current_timestamp() AS audit_timestamp;
+
+    -- 2. Vérifier les catalogues accessibles
+    SHOW CATALOGS;
+
+    -- 3. Identifier les schémas du catalogue cible
+    SHOW SCHEMAS IN prod_manufacturing;
+
+    -- 4. Vérifier les droits de l'identité courante
+    SHOW GRANTS ON CATALOG prod_manufacturing;
+   
+>
+
+Il faut également vérifier les autorisations de consultation des vues système (system.access, system.information_schema, etc.). L'absence de résultats n'est pas nécessairement une preuve d'absence d'anomalie : elle peut traduire un manque de droits ou de couverture des journaux.
+
+
+Il faut distinguer trois opérations :
+
+- ### Détecter : identifier les anomalies réellement présentes dans Databricks.
+
+- ### Qualifier : confirmer leur criticité, leur périmètre, leur propriétaire et les preuves associées.
+
+- ### Initialiser : enregistrer les anomalies confirmées dans ref_anomalies_registre, puis créer les actions correctives dans ref_plan_actions.
+
+Les huit anomalies ANO-01 à ANO-08 constituent une bonne base de départ. Toutefois, les descriptions fournies sont des hypothèses de détection à confronter à l'environnement réel : elles ne prouvent pas, à elles seules, que les huit anomalies existent encore.
+
 
 ### 2.3 Convention de conservation des preuves
 

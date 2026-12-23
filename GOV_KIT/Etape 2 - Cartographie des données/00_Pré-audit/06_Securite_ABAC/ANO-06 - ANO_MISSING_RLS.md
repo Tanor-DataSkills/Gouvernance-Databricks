@@ -161,6 +161,10 @@ Puis examiner la définition de chaque fonction : à répéter pour chaque fonct
      production.security.filter_by_plant;
 >
 
+### Resultat attendu:
+
+### constat_rls_tables_usine
+
 <img width="855" height="693" alt="image" src="https://github.com/user-attachments/assets/ff286d61-fd7b-4d86-84d0-52bb1fd1b2b4" />
 
 

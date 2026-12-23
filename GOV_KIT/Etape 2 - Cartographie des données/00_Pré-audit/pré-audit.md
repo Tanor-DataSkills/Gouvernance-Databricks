@@ -68,6 +68,10 @@ Un dossier de pré-audit contenant :
 
 <img width="1858" height="303" alt="image" src="https://github.com/user-attachments/assets/d12dd4a4-6dd8-4629-bdfd-f27b6e2fa92f" />
 
+La synthèse du patrimoine et le suivi de validation sont gérés depuis l'onglet 01_synthese&validation du fichier excel 
+
+<img width="1874" height="391" alt="image" src="https://github.com/user-attachments/assets/2d8a8c88-7d23-4797-943f-1e38f27ec9b9" />
+
 ## 2. Préparer l'environnement et les preuves
 
 ### 2.1 Identifier les environnements

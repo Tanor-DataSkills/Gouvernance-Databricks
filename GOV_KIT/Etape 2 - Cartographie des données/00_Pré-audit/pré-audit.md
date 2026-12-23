@@ -3,6 +3,8 @@
 
 ## État des lieux avant exécution de 00_socle.sql
 
+### Objectif
+
 L'objectif est de réaliser un pré-audit technique et organisationnel de l'existant, avant tout déploiement du socle de gouvernance, afin de :
 
 1- Identifier les objets Databricks déjà existants et éviter les conflits avec les futurs objets.
@@ -31,6 +33,7 @@ Il faut distinguer trois types de constats :
 
 Il est important de ne pas inscrire automatiquement les huit anomalies de démonstration du script comme des anomalies réelles. Elles doivent être vérifiées dans l'environnement cible.
 
+
 ## 1. Périmètre du pré-audit
 
 Le script 00_socle.sql couvre plusieurs dimensions de gouvernance. Je recommande de structurer le pré-audit entre 8 à 10 axes.
@@ -53,6 +56,10 @@ Un dossier de pré-audit contenant :
 5- Le plan d'actions proposé
 
 6- La liste des points restant à valider avec les métiers et les administrateurs
+
+> [!IMPORTANT]
+>
+>  **Constat & validation:** Une fois le constat des  8 anomalies est fait(pré-audit) il faut organiser un point avec les autres pour validation.
 
 ## 2. Préparer l'environnement et les preuves
 

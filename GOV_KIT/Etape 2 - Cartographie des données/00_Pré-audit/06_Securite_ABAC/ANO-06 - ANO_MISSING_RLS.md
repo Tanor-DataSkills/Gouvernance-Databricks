@@ -59,20 +59,15 @@ Puis, pour chaque table de fait identifiée :
 
 Rechercher notamment les colonnes suivantes :
 
-- plant_id
+>
+   plant_id, plant_code, factory_id, site_id, usine
+>
 
-- plant_code
+<img width="1710" height="280" alt="image" src="https://github.com/user-attachments/assets/9b318875-913a-4690-94a6-f2c5d3972139" />
 
-- factory_id
-
-- site_id
-
-- usine
-
-<img width="1031" height="435" alt="image" src="https://github.com/user-attachments/assets/bb83189a-7a8b-4e81-9566-e5ad94b5cbe4" />
-
-
-La présence d'une colonne plant_id ne constitue pas une protection. Elle permet simplement de disposer d'un critère de filtrage.
+> [!NOTE]
+> 
+> La présence d'une colonne plant_id ou site_id ou usine ne constitue pas une protection. Elle permet simplement de disposer d'un critère de filtrage.
 
 ### Technique 2 — Vérification de l'existence des Row Filters
 

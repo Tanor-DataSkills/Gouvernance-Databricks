@@ -189,6 +189,9 @@ Resultat attendu:
 
 <img width="891" height="313" alt="image" src="https://github.com/user-attachments/assets/dbf5474d-3f32-4173-9446-28c2cd32706f" />
 
+
+**Action ACT-05 : industrialiser les promotions DDL avec Databricks Asset Bundles (DABs).**
+
 ## Reporting(A prévoir pour l'automatisation futur)
 
 <img width="935" height="586" alt="image" src="https://github.com/user-attachments/assets/6aee826f-73a2-45a4-8f92-b1f11d9fef4a" />

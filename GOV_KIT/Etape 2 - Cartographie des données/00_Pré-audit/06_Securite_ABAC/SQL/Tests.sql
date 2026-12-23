@@ -1,6 +1,11 @@
 
---Tests A&B
---A- Identifier les données accessibles par utilisateur
+/*Tests A&B
+A- Identifier les données accessibles par utilisateur
+
+B-Comparer les résultats entre deux utilisateurs
+
+Réaliser le même test avec : Un utilisateur autorisé uniquement sur l'usine 01 / Un utilisateur autorisé uniquement sur l'usine 02 / Un administrateur autorisé sur toutes les usines.*/
+
 SELECT
     plant_id,
     COUNT(*) AS nb_enregistrements

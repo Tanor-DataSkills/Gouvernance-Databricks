@@ -193,14 +193,16 @@ Il faut examiner les droits accordés aux utilisateurs et aux groupes avec SHOW 
 Exécuter :
 
 >
-   --Requête à exécuter pour voir les privilège sur chaque Fact_table
-   SHOW GRANTS ON TABLE
-   production.oee.indicateurs_oee;
+     --Requête à exécuter pour voir les privilège sur chaque Fact_table
+     SHOW GRANTS ON TABLE
+     production.oee.indicateurs_oee;
 >
 
 ### Résultat attendu
 
 Pour chaque Fact table il faut recenser les privilèges accordés pour chaque groupe d'utilisateurs:
+
+### Privilege_rls_fact_table_name
 
 <img width="1416" height="398" alt="image" src="https://github.com/user-attachments/assets/ec525128-a0d2-466c-9e31-9d0100283514" />
 

@@ -110,6 +110,7 @@ La phase de pré-audit est la première chose à faire dans un projet de gouvern
 
 Après collecte des preuves du pré-audit on rempli les onglets 09_Registre_Anomalies et 10_Plan_Recommandations de notre fichier SQL puis organiser un point de validation de ces anomalies et proposition d'actions.
 
+
 **registre initial des anomalies**
 
 <img width="1854" height="305" alt="image" src="https://github.com/user-attachments/assets/209aadf1-a1d3-476b-9507-dff3b6acb758" />
@@ -144,3 +145,7 @@ La synthèse du patrimoine et le suivi de validation sont gérés depuis l'ongle
 - Identifiant de l'anomalie associée.
 
 Éviter de stocker inutilement des données personnelles ou des extraits de données métier dans les preuves. Les métadonnées et les traces d'accès suffisent généralement.
+
+**Fonctionnement au quotidien & Intégration dans Excel**
+
+Pour chaque anomalie recensée en plus de renseigner le fichier initial excel, il suffit d'insérer une ligne dans la table ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies.

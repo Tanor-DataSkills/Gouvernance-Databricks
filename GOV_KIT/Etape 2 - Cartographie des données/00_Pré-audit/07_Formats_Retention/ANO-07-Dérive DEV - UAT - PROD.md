@@ -168,6 +168,8 @@ Resultat attendu:
 
 <img width="891" height="436" alt="image" src="https://github.com/user-attachments/assets/a14a190e-72c4-49aa-9e56-941bfe6d89fb" />
 
+> [!NOTE]
+> Le contrôle de ANO-07 — Contrôle de la dérive DEV / UAT / PROD peut etre beaucoup large dans certains cas
 
 ## Éléments de preuve à collecter :
 
@@ -199,5 +201,4 @@ Resultat attendu:
 > [!IMPORTANT]
 > **Conclusion :** ANO-07 — Contrôle de la dérive DEV / UAT / PROD confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
 
-> [!NOTE]
-> Le contrôle de ANO-07 — Contrôle de la dérive DEV / UAT / PROD peut etre beaucoup large dans certains cas
+

@@ -142,9 +142,9 @@ Pour chaque table, relever :
 
 Si aucun filtre n'est configuré, noter explicitement cette absence.
 
-### Point complémentaire : 
-
-Vérifier également les éventuelles politiques ABAC (Attribute-Based Access Control) associées au catalogue ou au schéma. Ces politiques peuvent appliquer des restrictions de lignes sans qu'un Row Filter soit directement attaché à chaque table. Databricks recommande cette approche pour centraliser les règles de filtrage sur plusieurs tables. 
+> [!NOTE]
+> ### Point complémentaire : 
+> Vérifier également les éventuelles politiques ABAC (Attribute-Based Access Control) associées au catalogue ou au schéma. Ces politiques peuvent appliquer des restrictions de lignes sans qu'un Row Filter soit directement attaché à chaque table. Databricks recommande cette approche pour centraliser les règles de filtrage sur plusieurs tables. 
 
 <img width="913" height="537" alt="image" src="https://github.com/user-attachments/assets/495a597a-9d82-449b-96c8-82e8f8b35d75" />
 

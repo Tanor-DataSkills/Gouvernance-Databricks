@@ -71,3 +71,5 @@ Si les données sont retournées, il existe un risque de cloisonnement insuffisa
 
 <img width="919" height="706" alt="image" src="https://github.com/user-attachments/assets/bdeacfef-db23-476f-8026-4b8a23ca347d" />
 
+> [!NOTE]
+> ### Il faut garder chaque cas de test et ses résultats comme preuve

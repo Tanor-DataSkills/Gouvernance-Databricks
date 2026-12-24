@@ -2,18 +2,18 @@
 
 ## A- Anomalie recherchée :
 
-**Actifs:**:
+## B- Actifs:
 
 - Table: 
 - Job : 
 
-## B- Objectif de gouvernance
+## C- Objectif de gouvernance
 
 Dans le cadre de la gouvernance Databricks, le contrôle ANO-04 vise à identifier les tables et les Jobs dont la gestion ou l'exécution repose sur une identité individuelle (compte nominatif d'un collaborateur), plutôt que sur une identité technique ou fonctionnelle.
 
 L'objectif est de garantir trois principes fondamentaux :
 
-**Principe de gouvernance:** 
+## D- Principe de gouvernance:
 
 1- Continuité d'exploitation : éviter qu'un Job ou une table devienne inaccessible ou non administrable à la suite du départ d'un collaborateur, d'une désactivation de compte ou d'un changement d'équipe.
 

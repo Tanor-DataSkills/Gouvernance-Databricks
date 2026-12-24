@@ -1,6 +1,6 @@
 # Preuve 03_Analyse par table.sql 
 
-## A faire pour chaque table
+## A faire pour chaque table apparu dans la requete 01_Tablesowners nominatif.sql
 
 ### 03_Analyse par table.sql
 

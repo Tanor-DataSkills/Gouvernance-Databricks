@@ -1,16 +1,13 @@
 # ANO-04 — Ownership individuel et identité nominative d'un Job
 
-Objectif : identifier les tables et jobs dont le propriétaire est une personne physique, plutôt qu'un groupe ou une identité technique adaptée.
-
-**A- Anomalie recherchée :** 
+## A- Anomalie recherchée :
 
 **Actifs:**:
 
-- Table: prod_manufacturing.silver_qualite.non_conformites_ligne
+- Table: 
+- Job : 
 
-- Job : job-115
-
-**B- Objectif de gouvernance**
+## B- Objectif de gouvernance
 
 Dans le cadre de la gouvernance Databricks, le contrôle ANO-04 vise à identifier les tables et les Jobs dont la gestion ou l'exécution repose sur une identité individuelle (compte nominatif d'un collaborateur), plutôt que sur une identité technique ou fonctionnelle.
 

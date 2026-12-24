@@ -322,7 +322,7 @@ L'anomalie est confirmée lorsqu'une table sensible ne dispose pas d'une descrip
 
 Il ne faut pas confondre table_owner dans Unity Catalog et Data Owner métier : le premier est un propriétaire technique, le second porte la responsabilité fonctionnelle de la donnée.
 
-**Action corrective ACT-04 :**
+### Action corrective ACT-04 :
 
 - Organiser une revue avec les Data Owners.
 
@@ -355,29 +355,20 @@ La valeur doit correspondre à un responsable métier reconnu dans votre référ
 
 ## Condition de déclaration de l'anomalie :
 
-L'anomalie ANO_MISSING_RLS est confirmée lorsqu'aucun mécanisme de cloisonnement efficace n'est identifié et que les tests démontrent qu'un utilisateur peut consulter des données d'usines pour lesquelles il ne dispose pas d'habilitation.
+L'anomalie ANO-05-Tables PII sans description et sans owners est confirmé si:
+
+L'anomalie est confirmée lorsqu'une table sensible ne dispose pas d'une description métier suffisante ou qu'aucun Data Owner responsable n'est identifié.
+
+Il ne faut pas confondre table_owner dans Unity Catalog et Data Owner métier : le premier est un propriétaire technique, le second porte la responsabilité fonctionnelle de la donnée.
 
 ## Éléments de preuve à conserver :
 
-- Captures de Catalog Explorer.
 - Résultats synthese metadata
 - Resultat tables sans commentaires
 - Résultats des tables PII
 - Résultats des tables sans owners
 
-
-L'anomalie ANO-05-Tables PII sans description et sans owners est confirmé si:
-
-- Aucun Row Filter.
-
-- Aucune politique ABAC restrictive.
-
-- Aucune vue sécurisée ou séparation alternative.
-
-- Un utilisateur peut consulter les données des autres usines.
-
-
 # Conclusion :
 
-Si ANO_MISSING_RLS est confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
+Si ANO-05-Tables PII sans description et sans owners est confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
 

@@ -1,4 +1,6 @@
- SELECT
+--00_Inventaire Table Owners.sql
+--Requête SQL 1 — Inventaire des tables et identification des propriétaires
+SELECT
      table_catalog,
      table_schema,
      table_name,

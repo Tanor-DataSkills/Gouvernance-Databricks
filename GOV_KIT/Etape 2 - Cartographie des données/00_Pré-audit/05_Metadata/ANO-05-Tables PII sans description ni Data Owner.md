@@ -82,18 +82,30 @@ La vue system.information_schema.tables permet de consulter les métadonnées de
 
 >
      --Cette requête identifie les tables physiques sans description.
-     SELECT
-         table_catalog,
-         table_schema,
-         table_name,
-         comment AS table_description
+    SELECT
+       table_catalog,
+       table_schema,
+       table_name,
+       table_owner,
+       comment
      FROM system.information_schema.tables
-     WHERE table_type = 'BASE TABLE'
+     WHERE table_catalog IN (
+       'prod_manufacturing',
+       'prod_supply_chain',
+       'prod_rd_qualite'
+    )
        AND (
-           comment IS NULL
-           OR TRIM(comment) = ''
-       );
+        comment IS NULL
+        OR TRIM(comment) = ''
+    )
+    ORDER BY table_catalog, table_schema, table_name;
 >
+
+### Résultat attendu:
+
+**Tables sans description(commentaire)**
+
+<img width="1046" height="274" alt="image" src="https://github.com/user-attachments/assets/06db0b90-0bb8-4931-b768-5d7028538149" />
 
 **B2- Identifier les tables sans Data Owner**
 

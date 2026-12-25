@@ -382,4 +382,8 @@ Il ne faut pas confondre table_owner dans Unity Catalog et Data Owner métier : 
 Ces informations de pré-audit doivent être renseigné manuellement dans l'onglet 09_Registre_Anomalies et présenté aux métiers pour validation.
 Si l'anomalie ANO-05-Tables PII sans description et sans owners est confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
 
+**Risques réglementaires :** Impossibilité d'auditer la finalité de traitement (Registre RGPD Art. 30).
 
+**Actions de correction:** Transférer la propriété de toutes les tables/schémas de production vers les groupes Entra ID (`GRP_DBX_DATA_ENGINEERS` / `GRP_DBX_STEWARDS_PROD`), basculer le job-115 sur un Service Principal et compléter les `COMMENT` SQL.
+
+**Commande SQL:** ALTER TABLE ... SET OWNER TO `GRP_DBX_STEWARDS_PROD`; COMMENT ON TABLE ...;

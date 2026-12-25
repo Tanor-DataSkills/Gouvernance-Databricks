@@ -370,5 +370,10 @@ Il ne faut pas confondre table_owner dans Unity Catalog et Data Owner métier : 
 
 # Conclusion :
 
-Si ANO-05-Tables PII sans description et sans owners est confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
+A la phase de pré-audit nous avons recensé 3 tables critiques (raw_operator_badges, raw_supplier_contacts, raw_telemetry_vehicules_test) contenant:
+- Des données PII (badges, IBAN/emails fournisseurs, VIN/GPS)
+- n'ont ni description (COMMENT)
+- ni Data Owner métier déclaré.
+Ces informations de pré-audit doivent être renseigné manuellement dans l'onglet 09_Registre_Anomalies et présenté aux métiers pour validation.
+Si l'anomalie ANO-05-Tables PII sans description et sans owners est confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
 

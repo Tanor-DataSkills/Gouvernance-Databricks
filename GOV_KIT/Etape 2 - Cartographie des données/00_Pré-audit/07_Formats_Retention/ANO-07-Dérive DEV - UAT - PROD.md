@@ -199,8 +199,21 @@ Il faut au préalable identifier les tables et colonnes critiques(concernées):
 <img width="935" height="586" alt="image" src="https://github.com/user-attachments/assets/6aee826f-73a2-45a4-8f92-b1f11d9fef4a" />
 
 
-# Conclusion :
+> [!IMPORTANT]
+> 
+> # Conclusion :
 
-ANO-07 — Contrôle de la dérive DEV / UAT / PROD confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
+**A la phase de pré-audit nous avons recensé 2 tables critiques sont créées directement en PROD sans équivalent anonymisé en DEV/UAT (et dérive de colonne sur ctrl_dimensionnel_pieces).**
+**- raw_supplier_contacts**
+**- raw_operator_badges**
+
+Ces informations de pré-audit doivent être renseigné manuellement dans l'onglet 09_Registre_Anomalies et présenté aux métiers pour validation.
+Si l'anomalie ANO-07 — Contrôle de la dérive DEV / UAT / PROD confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
+
+**Risques réglementaires :** Impossible de valider les pipelines et règles ABAC avant mise en production.
+
+**Actions de correction:** Versionner les DDL dans `prod_governance.registry`, convertir `dossiers_homologation_ue` en table Delta Managed et déployer la parité de schéma DEV/UAT/PROD via Databricks Asset Bundles (DABs).
+
+
 
 

@@ -178,13 +178,21 @@ Cette synthèse permet de repérer les propriétaires individuels concentrant un
 
 <img width="919" height="542" alt="image" src="https://github.com/user-attachments/assets/02f66e08-d4ff-4cf1-818a-0b2de3f7a642" />
 
-> [!NOTE]
+
+> [!IMPORTANT]
 > 
 > ## Conclusion partielle:
 > ### Tables détenues par des comptes nominatifs
 
 Nous pouvons à présent identifier les tables détenues par des comptes nominatifs. Nous pouvons remplir les informations(liste des tables détenues par des comptes nominatifs) de la ligne ANO 4 dans l'onglet l'onglet 09_Registre_Anomalies du fichier excel.
 Table X et Y détenues par un compte nominatif (user.jean.dupont@auto-eti.fr).
+
+**Risques réglementaires :** Rupture de service en cas de départ/mutation ; non-conforme aux standards UC.
+
+**Action corrective :** Transférer la propriété de toutes les tables/schémas de production vers les groupes Entra ID (`GRP_DBX_DATA_ENGINEERS` / `GRP_DBX_STEWARDS_PROD`)
+
+**Commande SQL:** ALTER TABLE ... SET OWNER TO `GRP_DBX_STEWARDS_PROD`; COMMENT ON TABLE ...;
+
 
 La recherche d'anomalies se poursuit avec les jobs exécutés sous son identité au lieu d'un groupe Entra ID et d'un Service Principal.
 
@@ -455,3 +463,22 @@ Les requêtes SQL permettent de construire rapidement un inventaire global des t
 Quelles ressources doivent être transférées vers des identités techniques pour garantir la continuité d'exploitation ?
 **Action ACT-03 :** transfert de propriété vers une identité de groupe appropriée et migration du job vers un Service Principal.
 
+
+> [!IMPORTANT]
+> 
+> # Conclusion :
+
+**A la phase de pré-audit nous avons recensé 3 tables critiques (raw_operator_badges, raw_supplier_contacts, raw_telemetry_vehicules_test) contenant:**
+
+- **Des données PII (badges, IBAN/emails fournisseurs, VIN/GPS)s**.
+- **n'ont ni description (COMMENT)**
+- **ni Data Owner métier déclaré**
+
+Ces informations de pré-audit doivent être renseigné manuellement dans l'onglet 09_Registre_Anomalies et présenté aux métiers pour validation.
+Si l'anomalie ANO-05-Tables PII sans description et sans owners est confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
+
+**Risques réglementaires :** Impossibilité d'auditer la finalité de traitement (Registre RGPD Art. 30).
+
+**Actions de correction:** Transférer la propriété de toutes les tables/schémas de production vers les groupes Entra ID (`GRP_DBX_DATA_ENGINEERS` / `GRP_DBX_STEWARDS_PROD`), basculer le job-115 sur un Service Principal et compléter les `COMMENT` SQL.
+
+**Commande SQL:** ALTER TABLE ... SET OWNER TO `GRP_DBX_STEWARDS_PROD`; COMMENT ON TABLE ...;

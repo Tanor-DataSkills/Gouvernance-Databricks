@@ -324,8 +324,16 @@ Elle conserve également l'historique des modifications (SCD2). Il faut donc sé
      ORDER BY run_as_user_name;
 >
 
+## Résultat attendu:
+
+<img width="1122" height="125" alt="image" src="https://github.com/user-attachments/assets/261bf26e-c1d6-4f38-9904-4d7018aa7262" />
+
 Cette extraction constitue la liste prioritaire des Jobs à analyser dans le cadre du contrôle ANO-04.
 
+## Interprétation et lecture d’audit:
+
+- Détection des transferts implicites (90109) :
+  sc_alertes_fournisseurs a été créé par paul.martin, mais tourne sous claire.bernard. Ce cas signale souvent une reprise manuelle d’exploitation sans migration vers un Service Principal.
 
 **2.5. Vérification complémentaire avec la Jobs AP**
 
@@ -349,9 +357,9 @@ Les informations à examiner sont :
 
 - settings.name : nom du Job.
 
-La Jobs API permet de compléter les informations qui ne sont pas directement disponibles dans les tables système.
+Le Jobs API permet de compléter les informations qui ne sont pas directement disponibles dans les tables système.
 
-**3. Vérification de l'identité des propriétaires**
+## 3. Vérification de l'identité des propriétaires**
 
 Une fois les tables et les Jobs identifiés, il faut vérifier si les identités sont réellement individuelles ou techniques.
 

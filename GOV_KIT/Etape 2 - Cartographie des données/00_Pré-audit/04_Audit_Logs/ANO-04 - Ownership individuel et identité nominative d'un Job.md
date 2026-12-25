@@ -428,3 +428,4 @@ Les requêtes SQL permettent de construire rapidement un inventaire global des t
 
 Quelles ressources doivent être transférées vers des identités techniques pour garantir la continuité d'exploitation ?
 **Action ACT-03 :** transfert de propriété vers une identité de groupe appropriée et migration du job vers un Service Principal.
+

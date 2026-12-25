@@ -161,6 +161,10 @@ Attention : le filtre LIKE '%@%' est une heuristique. Il doit être complété p
      ORDER BY nombre_tables DESC;
 >
 
+### Résultat attendu:
+
+<img width="447" height="362" alt="image" src="https://github.com/user-attachments/assets/f4147d24-8c22-4f75-8644-3f8c7f95e427" />
+
 Cette synthèse permet de repérer les propriétaires individuels concentrant un nombre important de tables.
 
 **Requête indicative indivuduelle :**

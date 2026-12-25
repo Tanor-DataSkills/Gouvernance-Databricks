@@ -1,4 +1,4 @@
---03_Synthese table par owner.sql
+--02_Synthese table par owner.sql
 --Requête SQL 3 — Synthèse des tables par propriétaire
 SELECT
      table_owner,

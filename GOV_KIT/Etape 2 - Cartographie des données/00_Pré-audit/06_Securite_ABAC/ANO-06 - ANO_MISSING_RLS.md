@@ -326,6 +326,12 @@ L'anomalie est Absence confirmée de cloisonnement est confirmé si:
 Ces informations de pré-audit doivent être renseigné manuellement dans l'onglet 09_Registre_Anomalies et présenté aux métiers pour validation.
 Si l'anomalie ANO_MISSING_RLS est confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
 
+**Risques réglementaires :** Cloisonnement inter-sites non respecté.
+
+**Actions de correction:** Appliquer les tags UC (`pii_type`, `site_usine`, `criticality`) et déployer les fonctions de masquage (matricules, emails, IBAN, VIN) et filtres de lignes (Bron/Douai/Valenciennes) dans `prod_governance.abac`.
+
+**Commande SQL:** ALTER TABLE ... SET TAGS / SET MASK / SET ROW FILTER
+
 
 On peut élargir le pré_audit sur le masking column et ABAC Policies
 

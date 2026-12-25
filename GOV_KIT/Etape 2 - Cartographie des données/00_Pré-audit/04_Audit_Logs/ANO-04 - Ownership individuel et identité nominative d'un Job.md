@@ -174,6 +174,13 @@ Cette synthèse permet de repérer les propriétaires individuels concentrant un
     prod_manufacturing.silver_qualite.non_conformites_ligne;
 >
 
+### Résultat attendu:
+
+<img width="919" height="542" alt="image" src="https://github.com/user-attachments/assets/02f66e08-d4ff-4cf1-818a-0b2de3f7a642" />
+
+## Conclusion partielle: 
+Table détenue par un compte nominatif (user.jean.dupont@auto-eti.fr) et job exécuté sous son identité au lieu d'un groupe Entra ID et d'un Service Principal.
+
 **2.3. Identification des Jobs avec ownership individuel**
 
 Technique 1 — Consultation manuelle dans Databricks Workflows

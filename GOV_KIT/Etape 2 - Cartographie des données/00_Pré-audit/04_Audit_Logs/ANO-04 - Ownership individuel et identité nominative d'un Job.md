@@ -392,6 +392,8 @@ La vue TABLE_PRIVILEGES permet d'examiner les privilèges accordés aux différe
          table_name;
 >
 
+<img width="1273" height="155" alt="image" src="https://github.com/user-attachments/assets/7f5b529c-8033-4e0e-a9d5-9a63ea8b9a22" />
+
 Cette requête permet de détecter les utilisateurs nominatifs disposant de permissions sur les tables.
 
 Attention : les résultats de INFORMATION_SCHEMA sont soumis aux permissions de l'utilisateur qui exécute la requête. Pour un audit exhaustif, il faut utiliser un compte d'audit disposant des droits nécessaires et compléter avec SHOW GRANTS ou Catalog Explorer.

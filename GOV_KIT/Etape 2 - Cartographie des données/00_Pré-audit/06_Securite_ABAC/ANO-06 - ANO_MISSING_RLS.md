@@ -317,7 +317,7 @@ L'anomalie est Absence confirmée de cloisonnement est confirmé si:
 
 - Un utilisateur peut consulter les données des autres usines.
 
-> [!TIPS]
+> [!IMPORTANT]
 > 
 > # Conclusion :
 

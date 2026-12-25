@@ -2,7 +2,9 @@
 
 ## A- Anomalie recherchée :
 
-## B- Actifs:
+Identifier les tables et jobs dont le propriétaire est une personne physique, plutôt qu'un groupe ou une identité technique adaptée.
+
+## B- Actifs concernés:
 
 - Table: 
 - Job : 
@@ -117,7 +119,7 @@ La vue system.information_schema.tables permet de rechercher les objets visibles
          table_name;
 >
 
-### Résultat attendu:
+## Résultat attendu:
 
 <img width="1802" height="278" alt="image" src="https://github.com/user-attachments/assets/72ed9b29-7c9c-4ed8-a73e-fd188e580409" />
 
@@ -142,7 +144,7 @@ La vue system.information_schema.tables permet de rechercher les objets visibles
          table_schema;
 >
 
-### Résultat attendu:
+## Résultat attendu:
 
 <img width="1809" height="197" alt="image" src="https://github.com/user-attachments/assets/1107552e-aeb5-4865-8c98-9ddcecc0f640" />
 
@@ -161,7 +163,7 @@ Attention : le filtre LIKE '%@%' est une heuristique. Il doit être complété p
      ORDER BY nombre_tables DESC;
 >
 
-### Résultat attendu:
+## Résultat attendu:
 
 <img width="447" height="362" alt="image" src="https://github.com/user-attachments/assets/f4147d24-8c22-4f75-8644-3f8c7f95e427" />
 
@@ -174,7 +176,9 @@ Cette synthèse permet de repérer les propriétaires individuels concentrant un
     prod_manufacturing.silver_qualite.non_conformites_ligne;
 >
 
-### Résultat attendu:
+## Résultat attendu:
+
+### Analyse par table 
 
 <img width="919" height="542" alt="image" src="https://github.com/user-attachments/assets/02f66e08-d4ff-4cf1-818a-0b2de3f7a642" />
 

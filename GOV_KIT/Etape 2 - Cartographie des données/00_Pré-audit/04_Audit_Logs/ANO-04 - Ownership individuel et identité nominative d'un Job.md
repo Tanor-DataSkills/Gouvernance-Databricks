@@ -178,8 +178,15 @@ Cette synthèse permet de repérer les propriétaires individuels concentrant un
 
 <img width="919" height="542" alt="image" src="https://github.com/user-attachments/assets/02f66e08-d4ff-4cf1-818a-0b2de3f7a642" />
 
-## Conclusion partielle: 
-Table détenue par un compte nominatif (user.jean.dupont@auto-eti.fr) et job exécuté sous son identité au lieu d'un groupe Entra ID et d'un Service Principal.
+> [!NOTE]
+> 
+> ## Conclusion partielle:
+> ### Tables détenues par des comptes nominatifs
+
+Nous pouvons à présent identifier les tables détenues par des comptes nominatifs. Nous pouvons remplir les informations(liste des tables détenues par des comptes nominatifs) de la ligne ANO 4 dans l'onglet l'onglet 09_Registre_Anomalies du fichier excel.
+Table X et Y détenues par un compte nominatif (user.jean.dupont@auto-eti.fr).
+
+La recherche d'anomalies se poursuit avec les jobs exécutés sous son identité au lieu d'un groupe Entra ID et d'un Service Principal.
 
 **2.3. Identification des Jobs avec ownership individuel**
 

@@ -46,7 +46,7 @@ Je recommande de réaliser le contrôle avec trois techniques complémentaires.
 <img width="787" height="202" alt="image" src="https://github.com/user-attachments/assets/77af1880-451d-46a1-87b7-f5455a0ed920" />
 
 
-**2.1. Identification des tables avec ownership individuel**
+## 2.1. Identification des tables avec ownership individuel**
 
 Technique 1 — Consultation manuelle via Catalog Explorer
 
@@ -94,7 +94,7 @@ Dans Databricks Workspace :
 
 Point de vigilance : le propriétaire d'une table ne doit pas être confondu avec les utilisateurs qui disposent de droits SELECT, MODIFY ou MANAGE.
 
-**2.2. Identification des tables avec une requête SQL**
+## 2.2. Identification des tables avec une requête SQL**
 
 Unity Catalog expose les métadonnées des objets dans INFORMATION_SCHEMA.TABLES.
 
@@ -200,9 +200,9 @@ Table X et Y détenues par un compte nominatif (user.jean.dupont@auto-eti.fr).
 
 La recherche d'anomalies se poursuit avec les jobs exécutés sous son identité au lieu d'un groupe Entra ID et d'un Service Principal.
 
-**2.3. Identification des Jobs avec ownership individuel**
+## 2.3. Identification des Jobs avec ownership individuel**
 
-Technique 1 — Consultation manuelle dans Databricks Workflows
+### Technique 1 — Consultation manuelle dans Databricks Workflows
 
 Dans le Workspace Databricks :
 
@@ -233,7 +233,7 @@ Les utilisateurs ou groupes disposant de droits de gestion.
 
 <img width="935" height="299" alt="image" src="https://github.com/user-attachments/assets/66283c0f-9063-4f71-8a93-0d31dc878e3a" />
 
-**2.4. Identification des Jobs avec une requête SQL**
+## 2.4. Identification des Jobs avec une requête SQL**
 
 Databricks met à disposition les tables système system.lakeflow.jobs, qui permettent d'obtenir des informations sur les Jobs créés dans le compte.
 
@@ -287,6 +287,10 @@ Elle conserve également l'historique des modifications (SCD2). Il faut donc sé
     ORDER BY run_as_classification, job_name;
   
 >
+
+### Résultat attendu:
+
+<img width="1867" height="208" alt="image" src="https://github.com/user-attachments/assets/694f2b47-ad2b-415d-bfd7-15e5342fa4da" />
 
 
 <img width="933" height="388" alt="image" src="https://github.com/user-attachments/assets/de3ab4f7-6f3e-44dd-8308-7582a3a55bca" />

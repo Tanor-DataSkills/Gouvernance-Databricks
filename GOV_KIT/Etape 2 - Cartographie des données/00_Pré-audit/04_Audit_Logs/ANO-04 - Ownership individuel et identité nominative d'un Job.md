@@ -117,6 +117,10 @@ La vue system.information_schema.tables permet de rechercher les objets visibles
          table_name;
 >
 
+### Résultat attendu:
+
+<img width="1802" height="278" alt="image" src="https://github.com/user-attachments/assets/72ed9b29-7c9c-4ed8-a73e-fd188e580409" />
+
 **Requête SQL 2 — Identification des tables appartenant à des utilisateurs nominatifs**
 
 >

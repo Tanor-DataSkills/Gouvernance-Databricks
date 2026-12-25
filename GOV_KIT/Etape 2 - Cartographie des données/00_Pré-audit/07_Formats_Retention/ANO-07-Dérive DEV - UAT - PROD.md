@@ -214,6 +214,7 @@ Si l'anomalie ANO-07 — Contrôle de la dérive DEV / UAT / PROD confirmé.Il f
 
 **Actions de correction:** Versionner les DDL dans `prod_governance.registry`, convertir `dossiers_homologation_ue` en table Delta Managed et déployer la parité de schéma DEV/UAT/PROD via Databricks Asset Bundles (DABs).
 
+**Commande SQL:** CONVERT TO DELTA parquet.`...` + Pipeline DABs
 
 
 

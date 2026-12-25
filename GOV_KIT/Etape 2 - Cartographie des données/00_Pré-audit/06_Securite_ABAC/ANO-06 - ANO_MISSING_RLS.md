@@ -317,10 +317,14 @@ L'anomalie est Absence confirmée de cloisonnement est confirmé si:
 
 - Un utilisateur peut consulter les données des autres usines.
 
+> [!TIPS]
+> 
+> # Conclusion :
 
-# Conclusion :
+**A la phase de pré-audit nous avons recensé une Fact table (prod_manufacturing.gold_oee.fact_oee_journalier) dont les groupes usines (GRP_DBX_USINE_BRON, DOUAI) ont SELECT sur la table globale sans filtre de ligne (RLS) : chaque usine voit les KPI des autres sites.**
 
-Si ANO_MISSING_RLS est confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
+Ces informations de pré-audit doivent être renseigné manuellement dans l'onglet 09_Registre_Anomalies et présenté aux métiers pour validation.
+Si l'anomalie ANO_MISSING_RLS est confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
 
 
 On peut élargir le pré_audit sur le masking column et ABAC Policies

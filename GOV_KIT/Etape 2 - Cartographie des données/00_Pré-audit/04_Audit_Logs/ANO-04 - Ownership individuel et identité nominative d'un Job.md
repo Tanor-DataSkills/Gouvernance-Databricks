@@ -428,57 +428,20 @@ Pour les Jobs, le changement de propriétaire et le changement de Run as sont de
 
 <img width="957" height="804" alt="image" src="https://github.com/user-attachments/assets/52f28b12-6d4b-4132-b32b-86b430dc5715" />
 
-**10. Points d'attention techniques**
-
-Quelques limites doivent être prises en compte lors de la réalisation de cet audit :
-
-- system.information_schema concerne les objets Unity Catalog et ne couvre pas les objets du metastore historique hive_metastore. 
-
-Databricks on AWS
-
-- Les tables system.lakeflow.jobs couvrent les données de la région concernée et disposent d'une rétention standard de 395 jours. 
-
-Databricks on AWS
-
-- Les colonnes creator_user_name et run_as_user_name ne sont pas renseignées pour certaines anciennes versions historiques des Jobs.
-
-- L'ownership actuel d'un Job doit être confirmé dans ses permissions : le créateur n'est pas nécessairement son propriétaire actuel.
-
-- Il faut distinguer les utilisateurs, les Service Principals et les groupes à partir du référentiel IAM, plutôt que de se limiter à une analyse du format des identifiants.
-
-**Conclusion pour le projet de gouvernance**
-
-Pour le contrôle ANO-04, je préconise une approche combinant SQL + consultation manuelle + vérification IAM.
-
-Les requêtes SQL permettent de construire rapidement un inventaire global des tables et des Jobs et d'identifier les identités nominatives. La consultation manuelle et la Jobs API permettent ensuite de confirmer les propriétaires réels et les configurations d'exécution.
-
-1- Le livrable final doit permettre de répondre à quatre questions :
-
-2- Quelles tables appartiennent à des utilisateurs nominatifs ?
-
-3- Quels Jobs appartiennent à des utilisateurs nominatifs ?
-
-4- Quels Jobs s'exécutent avec des comptes personnels ?
-
-Quelles ressources doivent être transférées vers des identités techniques pour garantir la continuité d'exploitation ?
-**Action ACT-03 :** transfert de propriété vers une identité de groupe appropriée et migration du job vers un Service Principal.
-
-
 > [!IMPORTANT]
 > 
 > # Conclusion :
 
-**A la phase de pré-audit nous avons recensé 3 tables critiques (raw_operator_badges, raw_supplier_contacts, raw_telemetry_vehicules_test) contenant:**
+**A la phase de pré-audit nous avons constaté des table détenues par un compte nominatif (user.jean.dupont@auto-eti.fr) et un job exécuté sous son identité au lieu d'un groupe Entra ID et d'un Service Principal:**
 
-- **Des données PII (badges, IBAN/emails fournisseurs, VIN/GPS)s**.
-- **n'ont ni description (COMMENT)**
-- **ni Data Owner métier déclaré**
+- **prod_manufacturing.silver_qualite.non_conformites_ligne**.
+- **job-115**
 
 Ces informations de pré-audit doivent être renseigné manuellement dans l'onglet 09_Registre_Anomalies et présenté aux métiers pour validation.
-Si l'anomalie ANO-05-Tables PII sans description et sans owners est confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
+Si l'anomalie ANO-04 — Ownership individuel et identité nominative d'un Job est confirmé.Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
 
-**Risques réglementaires :** Impossibilité d'auditer la finalité de traitement (Registre RGPD Art. 30).
+**Risques réglementaires :** Rupture de service en cas de départ/mutation ; non-conforme aux standards UC.
 
-**Actions de correction:** Transférer la propriété de toutes les tables/schémas de production vers les groupes Entra ID (`GRP_DBX_DATA_ENGINEERS` / `GRP_DBX_STEWARDS_PROD`), basculer le job-115 sur un Service Principal et compléter les `COMMENT` SQL.
+**Actions de correction (Action ACT-03):** Transférer la propriété de toutes les tables/schémas de production vers les groupes Entra ID (`GRP_DBX_DATA_ENGINEERS` / `GRP_DBX_STEWARDS_PROD`), basculer le job-115 sur un Service Principal et compléter les `COMMENT` SQL. 
 
 **Commande SQL:** ALTER TABLE ... SET OWNER TO `GRP_DBX_STEWARDS_PROD`; COMMENT ON TABLE ...;

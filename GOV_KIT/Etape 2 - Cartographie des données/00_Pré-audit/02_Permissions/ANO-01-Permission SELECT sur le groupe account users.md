@@ -166,18 +166,18 @@ Exemple de correction à envisager, après validation des impacts par les respon
 
 Cette commande est illustrative : si le droit provient du catalogue, il faut corriger l'attribution au niveau du catalogue. Si le droit est attribué directement aux tables, ces attributions doivent également être traitées.
 
-**Dossier de preuves à conserver**
+> [!IMPORTANT]
+> 
+> # Conclusion :
 
-Pour rendre le contrôle auditable et reproductible, je recommande de conserver :
+**A la phase de pré-audit nous avons constaté Privilège SELECT accordé à 'account users' sur le schéma bronze_mes exposant les matricules et noms des opérateurs à toute l'entreprise:**
 
-- Capture 01 : permissions du catalogue de production.
+- **prod_manufacturing.bronze_mes.raw_operator_badges**.
 
-- Capture 02 : permissions du schéma bronze_mes.
 
-- Capture 03 : permissions de la table raw_operator_badges.
+Ces informations de pré-audit doivent être renseigné manuellement dans l'onglet 09_Registre_Anomalies et présenté aux métiers pour validation.
+Si l'anomalie ANO-01 — Permission SELECT sur le groupe account users est confirmé, Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
 
-- Capture 04 : résultat de l'extraction SQL globale.
+**Risques réglementaires :** Violation directe RGPD (Art. 5 & 32 - confidentialité des données RH/opérateurs).
 
-- Capture 05 : permissions après remédiation.
-
-- Capture 06 : résultat du contrôle de non-régression.
+### Action corrective: Révoquer immédiatement le privilège SELECT accordé à `account users` sur `prod_manufacturing.bronze_mes` et restreindre l'accès au seul groupe `GRP_DBX_DATA_ENGINEERS`.

@@ -182,4 +182,15 @@ Si l'anomalie ANO-01 — Permission SELECT sur le groupe account users est confi
 
 **Action corrective:** Révoquer immédiatement le privilège SELECT accordé à `account users` sur `prod_manufacturing.bronze_mes` et restreindre l'accès au seul groupe `GRP_DBX_DATA_ENGINEERS`.
 
-**Commande SQL:** ALTER TABLE ... SET OWNER TO `GRP_DBX_STEWARDS_PROD`; COMMENT ON TABLE ...;
+**Action ACT-01 :** révocation de la permission trop large et attribution aux groupes autorisés.
+
+Attention : vérifier les héritages de permissions et les autres grants avant toute révocation.
+
+Exemple de correction à envisager, après validation des impacts par les responsables de données :
+>
+    REVOKE SELECT
+    ON SCHEMA prod_manufacturing.bronze_mes
+    FROM `account users`;
+>
+
+Cette commande est illustrative : si le droit provient du catalogue, il faut corriger l'attribution au niveau du catalogue. Si le droit est attribué directement aux tables, ces attributions doivent également être traitées.

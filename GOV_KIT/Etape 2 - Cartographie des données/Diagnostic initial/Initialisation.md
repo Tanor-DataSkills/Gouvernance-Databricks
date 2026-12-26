@@ -124,7 +124,7 @@ Cette table est particulièrement sensible puisqu'elle peut contenir des informa
 
 Pour un diagnostique généralisé de cet anomalie ne limitant pas le contrôle à `bronze_mes`, mais de vérifier tous les schémas et toutes les tables des catalogues de production on utilise une requête SQL.
 
-**D- Diagnostic SQL :**
+## D- Diagnostic SQL :
 
 Exemple de requête SQL de contrôle général :
 Attention à bien renseigner le catalog_name
@@ -147,10 +147,11 @@ Attention à bien renseigner le catalog_name
          table_name;
 >
 
-<img width="812" height="440" alt="image" src="https://github.com/user-attachments/assets/0375b381-493e-46b9-b4c9-fe7871c2b8dd" />
+### Résultat attendu:
 
+<img width="975" height="222" alt="image" src="https://github.com/user-attachments/assets/7b6242d4-dfca-4477-b697-6fca8fed5e17" />
 
-**Explication et conclusion :**
+### Interprétation
 
 Cette extraction permet d'étendre le contrôle à plusieurs catalogues et schémas de production.
 
@@ -166,7 +167,7 @@ Elle permet notamment de :
 
 Il faudra compléter cette extraction par les contrôles des privilèges hérités et des éventuelles permissions de niveau supérieur.
 
-**Synthèse des résultats par source**
+### Synthèse des résultats par source
 
 Voici un exemple de tableau de consolidation à intégrer dans votre dossier d'audit qui recense toutes les tables victimes de cet anomalie qui servira de base pour l'initialisation dans le registre anomalie. Cette sortie nous permettra de commencer l'initialisation en remplissant ANO-01 comme valeur dans prod_governance.registry.ref_anomalies_registre de 00_socle.sql et dans le futur remplir les valeur la cellule **Actif(s) Impacté(s) ou liste des tables impactés** du livrable excel.
 

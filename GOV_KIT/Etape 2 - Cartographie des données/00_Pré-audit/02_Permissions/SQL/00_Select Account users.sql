@@ -1,4 +1,6 @@
- SELECT
+--00_Select Account users.sql
+
+SELECT
      catalog_name,
      schema_name,
      table_name,

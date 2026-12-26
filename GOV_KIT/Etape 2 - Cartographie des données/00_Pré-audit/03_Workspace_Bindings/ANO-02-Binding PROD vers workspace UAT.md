@@ -122,6 +122,25 @@ Cette commande permet d'examiner les propriétés du catalogue, mais ne remplace
 
 - Contrôler les privilèges Unity Catalog (USE CATALOG, USE SCHEMA, SELECT, etc.).
 
+
+> [!IMPORTANT]
+> 
+> # Conclusion :
+
+**A la phase de pré-audit nous avons constaté que le workspace de recette (ws-auto-uat) possède un binding READ_ONLY vers prod_manufacturing, permettant la lecture de données PII de production en recette:**
+
+- **ws-auto-uat -> prod_manufacturing**.
+
+
+Ces informations de pré-audit doivent être renseigné manuellement dans l'onglet 09_Registre_Anomalies et présenté aux métiers pour validation.
+Si l'anomalie ANO-02 — Binding PROD vers workspace UAT est confirmé,Il faut enregistrer l'information dans ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies. Après exécution des requêtes on génère le fichier Excel.
+
+**Risques réglementaires :** Fuite de données de production vers environnement non-prod (RGPD).
+
+**Actions de correction (Action ACT-02):** Supprimer le workspace binding de `prod_manufacturing` sur `ws-auto-uat` et alimenter `uat_manufacturing` via un jeu de données synthétique/anonymisé. 
+
+**Commande SQL:** Workspace Binding UI / API : retirer ws-auto-uat de prod_manufacturing
+
 - Vérifier les éventuels accès indirects via des groupes, des tables partagées ou d'autres mécanismes.
 
 - Conserver une preuve après correction démontrant l'absence du workspace UAT dans les bindings du catalogue PROD.

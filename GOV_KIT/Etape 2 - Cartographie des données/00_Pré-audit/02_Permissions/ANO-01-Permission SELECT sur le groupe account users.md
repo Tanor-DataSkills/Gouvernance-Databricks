@@ -180,4 +180,6 @@ Si l'anomalie ANO-01 — Permission SELECT sur le groupe account users est confi
 
 **Risques réglementaires :** Violation directe RGPD (Art. 5 & 32 - confidentialité des données RH/opérateurs).
 
-### Action corrective: Révoquer immédiatement le privilège SELECT accordé à `account users` sur `prod_manufacturing.bronze_mes` et restreindre l'accès au seul groupe `GRP_DBX_DATA_ENGINEERS`.
+**Action corrective:** Révoquer immédiatement le privilège SELECT accordé à `account users` sur `prod_manufacturing.bronze_mes` et restreindre l'accès au seul groupe `GRP_DBX_DATA_ENGINEERS`.
+
+**Commande SQL:** ALTER TABLE ... SET OWNER TO `GRP_DBX_STEWARDS_PROD`; COMMENT ON TABLE ...;

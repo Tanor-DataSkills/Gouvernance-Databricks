@@ -1,11 +1,15 @@
 /*==========================================================================================================================================================================================================================
-                                                                  sql_c01/00_socle
+                                                                  sql_c01/00_socle(Après Pré-audit et validation
 
 00_socle.sql : catalogue de gouvernance, schémas, droits et référentiels humains C01. Idempotent.
 00_socle.sql est un script d'infrastructure/socle (souvent déployé une fois ou via un pipeline socle), alors que la vie des référentiels est opérationnelle et continue.
--- Pré-requis hors SQL (admin compte) : activer les system schemas access, lakeflow, query, compute
--- via l'API "system schemas" du metastore (région France Central).
--- Ordre d'exécution : 1/5
+Les informations obtenues après pré-audit et validation par les métier on execute sql_c01/00_socle
+
+PRE-REQUIS: 
+- C'est après que les informations de pré-audit sont obtenues et que les validations sont déja faite par les métier on execute sql_c01/00_socle.
+- Hors SQL (admin compte) : activer les system schemas access, lakeflow, query, compute
+- ia l'API "system schemas" du metastore (région France Central).
+- Ordre d'exécution : 1/5 (Après pré-audit)
 ==========================================================================================================================================================================================================================*/
 
 CREATE CATALOG IF NOT EXISTS prod_governance
@@ -41,6 +45,8 @@ GRANT USE CATALOG, USE SCHEMA, SELECT, MODIFY, CREATE TABLE ON CATALOG prod_gove
  Les tables de reference permettent de séparer les données extraites automatiquement d'Unity Catalog des données saisies ou validées humainement, et de les joindre proprement sans écraser le travail des Data Owners ou des Stewards.
  Isoler les colonnes « Saisie / Métier » des colonnes « Extraction UC » : dans prod_governance.registry, stockez les référentiels humains (mapping workspace_id, data_owners, anomalies_registre, plan_actions)
  dans des tables dédiées et faites des LEFT JOIN lors de la génération des vues/exports. Ainsi, réexécuter les requêtes d'extraction n'écrase pas le travail manuel.
+
+PRE-REQUIS: C'est après que les informations de pré-audit sont obtenues et que les validations sont déja faite par les métier on execute sql_c01/00_socle.
 ==========================================================================================================================================================================================================================*/
 
 -- 1. Référentiel des Workspaces et règles de binding attendues

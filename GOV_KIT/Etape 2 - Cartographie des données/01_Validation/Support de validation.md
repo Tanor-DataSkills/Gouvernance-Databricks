@@ -91,6 +91,6 @@ Une fois les signatures recueillies, exécutez la mise à jour ciblée sur prod_
     SELECT *
     FROM prod_governance.registry.v_synthese_domaine_c01
     ORDER BY catalogue_uc;
-    ```[cite: 1, 4]
+ 
 
 >

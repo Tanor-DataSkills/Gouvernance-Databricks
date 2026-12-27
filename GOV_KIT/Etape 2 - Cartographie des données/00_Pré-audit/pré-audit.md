@@ -139,7 +139,27 @@ Je recommande de créer un dossier de preuves avec cette organisation :
 
 <img width="566" height="827" alt="image" src="https://github.com/user-attachments/assets/c47aa73c-e0d5-4732-ae69-ca9345737402" />
 
----
+----------------------------------------------------------------------------------------------------------------------------------------------
+
+### Autre méthode de conservation de preuves (dossier de pré-audit C01)
+
+Conservez ces éléments horodatés avant de lancer `00_socle.sql` (puis après exécution pour justifier la piste d'audit et la remédiation) :
+
+**Exports des résultats SQL** : sauvegarder en CSV/Parquet ou dans un dossier d'archive daté (`YYYY-MM-DD`) les sorties des 4 requêtes ci-dessus, avec l'identifiant de requête (`query_id`) ou le timestamp d'exécution.
+
+**Captures Account Console / Workspace UI** :
+
+- Liste des workspaces et leurs IDs (`DEV`, `UAT`, `PROD`) + région du metastore.
+- Écran des **Workspace Bindings** sur les catalogues `prod_*` (preuve d'un éventuel binding vers `UAT`/`DEV`).
+- Configuration **Run as** des jobs critiques en production (preuve d'un `run_as_user_name` nominatif le cas échéant).
+  
+**Fiche de traçabilité d'initialisation** : noter pour chaque ligne insérée dans `ref_anomalies_registre` et `ref_plan_actions`:
+  * le `detection_key` retenu (aligné sur `ref_catalogue_anomalies`),
+  * la source de preuve exacte (nom de la requête/vue système ou capture d'écran),
+  * la priorité (`P0`, `P1`, `P2`, `P3`), le responsable (`action_owner`) et l'échéance cible (`target_due_date`).
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------
 
 
 # Conclusion

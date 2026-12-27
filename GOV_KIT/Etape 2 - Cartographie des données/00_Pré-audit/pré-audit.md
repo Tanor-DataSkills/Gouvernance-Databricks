@@ -178,12 +178,43 @@ Après la phase de pré-audit les conclusions sont enregistrées dans le fichier
 <img width="1889" height="534" alt="image" src="https://github.com/user-attachments/assets/a0024a6a-d905-4a20-9a2e-7d6008dd827c" />
 
 
-## Plan d'action**
+## Plan d'action
 
 <img width="1858" height="303" alt="image" src="https://github.com/user-attachments/assets/d12dd4a4-6dd8-4629-bdfd-f27b6e2fa92f" />
 
 
 
-## Fonctionnement au quotidien & Intégration dans Excel**
+## A faire tout juste après pré-audit
 
-Pour chaque anomalie recensée en plus de renseigner le fichier initial excel, il suffit d'insérer une ligne dans la table ref_anomalies_registre en renseignant simplement anomaly_id, detection_key, impacted_asset, action_owner et status — les champs par défaut (catégorie, sévérité, risque, action type, modèle SQL) remontent automatiquement depuis ref_catalogue_anomalies.
+Tout juste après le pré-audit (une fois le dossier horodaté archivé et le manifeste généré), l'enchaînement consiste à poser le socle de gouvernance de manière idempotente, à injecter les constats initiaux sans écraser les futures saisies humaines, puis à déclencher les remédiations critiques P0 avant le comité de validation.
+
+### 1. Séquence d'exécution immédiate (post-pré-audit)
+
+**1-Figer et vérifier le dossier de pré-audit :**
+
+Contrôler la présence des 4 exports CSV (A à D), des captures UI, de la fiche de traçabilité et des empreintes SHA-256 dans le manifeste (référence de comparaison pour le post-remédiation).
+
+**2- Exécuter 00_socle.sql (v3) :**
+
+Créer le catalogue prod_governance, les 5 schémas (registry, abac, audit, lineage, sharing), les droits de base et les 4 tables de référentiel humain (ref_workspaces, ref_data_owners, ref_anomalies_registre, ref_plan_actions), alimentées via MERGE INTO ... WHEN NOT MATCHED THEN INSERT.
+
+**3- Exécuter 01_ref_catalogue_anomalies.sql :**
+
+Charger le référentiel des 25 clés detection_key afin de disposer des libellés, sévérités par défaut et modèles SQL avant les jointures.
+
+**4- Compléter ref_anomalies_registre et ref_plan_actions avec les écarts du pré-audit :**
+Ajouter uniquement les anomalies nouvelles constatées dans les exports A–D (en conservant la clé detection_key et la référence du fichier/ID de requête de preuve), sans faire de INSERT OVERWRITE.
+
+**5- Exécuter les actions P0 immédiates (ACT-01 et ACT-02) :**
+
+révoquer les accès ouverts (account users) sur les périmètres sensibles identifiés (ex. prod_manufacturing.bronze_mes),
+
+retirer les bindings non conformes (prod_* vers ws-auto-uat / ws-auto-dev).
+
+**6- Lancer l'extraction technique complète (01_inventaire_patrimoine_c01.sql et 02_lineage_permissions_parite_c01.sql) :**
+
+Consolider L01_asset_inventory, le lignage/jobs, les privilèges effectifs et la parité DEV / UAT / PROD avec LEFT JOIN vers les référentiels.
+
+**7- Déployer 04_vues_export_c01.sql (v3) et rafraîchir le classeur Excel (v3) :**
+
+Vérifier v_synthese_domaine_c01, v_anomalies_et_actions_c01 et v_impact_tables_critiques.

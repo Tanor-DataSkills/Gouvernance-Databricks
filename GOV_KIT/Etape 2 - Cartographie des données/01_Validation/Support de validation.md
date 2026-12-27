@@ -1,6 +1,6 @@
 # Validation de la cartographie
 
-Après la livraison du L01 chaque Data owner doit confirmer(valider) si la cartographie reflète réellement l'existant dans son métier.Sa décision repose sur l'onglet 01_Synthèse_Validation donnant pour chaque catalog:
+Après la phase de pré-audit chaque Data owner doit confirmer(valider) si la cartographie reflète réellement l'existant dans son métier. Sa décision repose sur l'onglet 01_Synthèse_Validation donnant pour chaque catalog:
 - Le nombre de Schemas
 - Le nombre de Tables/ Views
 - Le nombre de Volume UC
@@ -8,7 +8,6 @@ Après la livraison du L01 chaque Data owner doit confirmer(valider) si la carto
 - Le nombre d'anomalies détectés
 - Le Data owner par métier(affilié par catalog)
 - Le statut et date de validation
-
   
 Voici un support de validation prêt à l'emploi pour animer le comité L01 – Data Asset Inventory (Chantier C01) avec les Data Owners métiers et enregistrer leurs décisions dans prod_governance.registry.ref_data_owners ainsi que dans l'onglet 01_Synthèse_Validation du classeur Excel.
 

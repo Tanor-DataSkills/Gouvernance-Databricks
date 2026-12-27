@@ -3,6 +3,11 @@
 
 Après la phase de pré-audit les conclusions sont enregistrées dans le fichier horodaté **Fiche_initial_registre_anomalie_2026-12-27 00:00:00**
 
+
+<img width="1889" height="534" alt="image" src="https://github.com/user-attachments/assets/a0024a6a-d905-4a20-9a2e-7d6008dd827c" />
+
+---
+
 Il faut tenir compte de :
 
 ### Horodatage double : 

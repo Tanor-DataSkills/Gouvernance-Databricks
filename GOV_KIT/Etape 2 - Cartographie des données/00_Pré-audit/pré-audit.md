@@ -192,7 +192,7 @@ Tout juste après le pré-audit (une fois le dossier horodaté archivé et le ma
 
 **1-Figer et vérifier le dossier de pré-audit :**
 
-Contrôler la présence des 4 exports CSV (A à D), des captures UI, de la fiche de traçabilité et des empreintes SHA-256 dans le manifeste (référence de comparaison pour le post-remédiation).
+Contrôler la présence des  exports CSV ou Excel (A à D), des captures UI, de la fiche de traçabilité et des empreintes SHA-256 dans le manifeste (référence de comparaison pour le post-remédiation).
 
 **2- Exécuter 00_socle.sql (v3) :**
 

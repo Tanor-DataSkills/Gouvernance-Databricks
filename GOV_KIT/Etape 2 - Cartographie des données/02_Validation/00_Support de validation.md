@@ -57,6 +57,7 @@ Le fichier de synthèse à présenter correspond aux onglet  **00_Comite_Directi
 <img width="1801" height="203" alt="image" src="https://github.com/user-attachments/assets/f48e5b0c-5ec5-4545-be70-a37aeb0ec40e" />
 
 # 4. Points de revue et décisions attendues par Data Owner
+Pour chaque environnement il faut échanger avec le Data owner pour qu'il confirme et valide les constats(cartographie). La demande de validation se fait par email et l'enregistrement de cette validation se fait par sql.
 
 ## A. prod_manufacturing — M. Laurent Moreau (avec M. Henri Delacroix sur silver_qualite)
 
@@ -100,52 +101,17 @@ Fiche de validation à mettre à jour lors des reunions qui servira de preuve de
 
 <img width="1826" height="160" alt="image" src="https://github.com/user-attachments/assets/c32f810f-5488-4156-b3c9-8ec2096c86d1" />
 
-# 5. Requête SQL pour enregistrer la validation dans ref_data_owners après la réunion( Post_ Validation Updates.sql)
 
+
+# 5. Formaliser et tracer les validations (piste d'audit)
 Pour qu'une validation soit opposable lors d'un audit IATF 16949 ou RGPD, ne vous contentez pas d'un accord oral en réunion :
-Envoyer un courriel de confirmation sous 24 h résumant les décisions par domaine, avec demande de réponse écrite (« Bon pour accord » ou réserves précises) sous 5 jours ouvrés.
 
-Mettre à jour vos tables de gouvernance dès réception des retours via des UPDATE ciblés (sans réexécuter 00_socle.sql en écrasant l'existant) :
-Une fois les signatures recueillies, exécutez la mise à jour ciblée sur prod_governance.registry.ref_data_owners (la vue v_synthese_domaine_c01 et l'onglet 01_Synthèse_Validation refléteront alors le statut validé sans ressaisir l'inventaire) :
+**1. Envoyer un courriel de confirmation sous 24 h** résumant les décisions par domaine, avec demande de réponse écrite (« Bon pour accord » ou réserves précises) sous 5 jours ouvrés.
 
+**2. Mettre à jour vos tables de gouvernance dès réception des retours via des UPDATE ciblés** (sans réexécuter 00_socle.sql en écrasant l'existant) :
+Modèle de courriel de restitution et demande de validation
 
->
-    -- Exemple d'enregistrement des validations après le comité C01
-    UPDATE prod_governance.registry.ref_data_owners
-    SET validation_status = 'VALIDE_AVEC_RESERVES',
-        validation_date   = current_date(),
-        updated_by        = current_user(),
-        updated_at        = current_timestamp()
-    WHERE owner_rule_id IN ('OWN-01', 'OWN-02', 'OWN-03', 'OWN-04');
-
-    -- Vérification de la synthèse consolidée
-    SELECT *
-    FROM prod_governance.registry.v_synthese_domaine_c01
-    ORDER BY catalogue_uc;
- 
-
->
-
-ou bien 
-
->
-     -- 1. Enregistrer la validation d'un Data Owner dans ref_data_owners
-     UPDATE prod_governance.registry.ref_data_owners
-     SET validation_status = 'VALIDE',
-         validation_date   = DATE '2026-12-28',
-         updated_by        = current_user(),
-         updated_at        = current_timestamp()
-     WHERE owner_rule_id = 'OWN-01'; -- Adapter selon OWN-01..OWN-04
-
-     -- 2. Consigner un arbitrage ou une réserve dans ref_anomalies_registre
-     UPDATE prod_governance.registry.ref_anomalies_registre
-     SET analyst_notes = CONCAT(COALESCE(analyst_notes, ''), ' | Validé comité C01 le 28/12/2026 par M. Moreau.'),
-         updated_by    = current_user(),
-         updated_at    = current_timestamp()
-     WHERE anomaly_id = 'ANO-06';
->
-
-# 6. Modèle de courriel de restitution et demande de validation
+**Exemple de mail**
 
 Objet : [Gouvernance Data C01] Compte-rendu & validation de la cartographie – Périmètre [Domaine]
 
@@ -164,3 +130,31 @@ Pour rappel, le socle technique (prod_governance) a été déployé sans impact 
 Dès réception de votre retour, votre validation sera enregistrée dans notre registre officiel de gouvernance (prod_governance.registry.ref_data_owners).
 
 Cordialement,
+
+
+**Exemple de requête SQL pour enregistrer la validation dans ref_data_owners après la réunion( Post_ Validation Updates.sql)**
+
+Pour qu'une validation soit opposable lors d'un audit IATF 16949 ou RGPD, ne vous contentez pas d'un accord oral en réunion :
+Envoyer un courriel de confirmation sous 24 h résumant les décisions par domaine, avec demande de réponse écrite (« Bon pour accord » ou réserves précises) sous 5 jours ouvrés.
+
+Mettre à jour vos tables de gouvernance dès réception des retours via des UPDATE ciblés (sans réexécuter 00_socle.sql en écrasant l'existant) :
+Une fois les signatures recueillies, exécutez la mise à jour ciblée sur prod_governance.registry.ref_data_owners (la vue v_synthese_domaine_c01 et l'onglet 01_Synthèse_Validation refléteront alors le statut validé sans ressaisir l'inventaire) :
+
+
+
+>
+     -- 1. Enregistrer la validation d'un Data Owner dans ref_data_owners
+     UPDATE prod_governance.registry.ref_data_owners
+     SET validation_status = 'VALIDE',
+         validation_date   = DATE '2026-12-28',
+         updated_by        = current_user(),
+         updated_at        = current_timestamp()
+     WHERE owner_rule_id = 'OWN-01'; -- Adapter selon OWN-01..OWN-04
+
+     -- 2. Consigner un arbitrage ou une réserve dans ref_anomalies_registre
+     UPDATE prod_governance.registry.ref_anomalies_registre
+     SET analyst_notes = CONCAT(COALESCE(analyst_notes, ''), ' | Validé comité C01 le 28/12/2026 par M. Moreau.'),
+         updated_by    = current_user(),
+         updated_at    = current_timestamp()
+     WHERE anomaly_id = 'ANO-06';
+>

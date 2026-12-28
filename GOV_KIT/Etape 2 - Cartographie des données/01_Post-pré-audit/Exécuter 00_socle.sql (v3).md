@@ -61,3 +61,6 @@ Relire les valeurs MERGE INTO (workspace_id, OWN-01 à OWN-05, ANO-01 à ANO-08,
   ref_anomalies_registre ne déclare pas de clé étrangère SQL stricte ; sans exécuter 01_ref_catalogue_anomalies.sql ensuite, les jointures d'enrichissement afficheront des libellés par défaut.
 - **Contrôle post-exécution :** lancer un SELECT COUNT(*) et un DESCRIBE HISTORY sur les 4 tables ref_*, puis archiver le query_id et le statut d'exécution dans votre dossier de suivi.
 
+## Prochaine étape
+
+Après validation de l'exécution de 00_socle.sql, passez à 01_ref_catalogue_anomalies.sql (étape 2/5). Souhaitez-vous les requêtes de contrôle post-exécution (SELECT / DESCRIBE HISTORY) à lancer immédiatement après le script ?

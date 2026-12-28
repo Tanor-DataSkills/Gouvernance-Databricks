@@ -63,4 +63,4 @@ Relire les valeurs MERGE INTO (workspace_id, OWN-01 à OWN-05, ANO-01 à ANO-08,
 
 ## Prochaine étape
 
-Après validation de l'exécution de 00_socle.sql, passez à 01_ref_catalogue_anomalies.sql (étape 2/5). Souhaitez-vous les requêtes de contrôle post-exécution (SELECT / DESCRIBE HISTORY) à lancer immédiatement après le script ?
+Après validation de l'exécution de 00_socle.sql, passez à 01_ref_catalogue_anomalies.sql (étape 2/5). 

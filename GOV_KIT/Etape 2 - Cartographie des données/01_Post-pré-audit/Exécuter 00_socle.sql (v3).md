@@ -125,4 +125,74 @@ La 01_ref_catalogue_anomalies.sql est l'étape 2/5 du dispositif : il crée et a
 
 >
 
-Souhaitez-vous que nous passions aux contrôles d'alignement entre `ref_anomalies_registre` et `ref_catalogue_anomalies` avant de lancer l'étape **3/5** (`01_inventaire_patrimoine_c01.sql`)[cite: 1, 2, 3, 4] ?
+## Exécution du 02_inventaire_patrimoine_c01.sql
+
+La 02_inventaire_patrimoine_c01.sql est l'étape 3/5 de votre dispositif : elle extrait l'inventaire technique Unity Catalog (DEV, UAT, PROD) et le croise avec vos référentiels humains (ref_workspaces et ref_data_owners) via des LEFT JOIN pour ne jamais écraser les saisies métiers.
+
+## 1. Préparation avant exécution
+
+- **Ordre respecté :**
+  Vérifier que 00_socle.sql (1/5) et 01_ref_catalogue_anomalies.sql (2/5) sont exécutés et que les contrôles d'alignement entre ref_anomalies_registre et ref_catalogue_anomalies sont propres.
+
+- **Droits SQL :**
+  Exécuter depuis ws-auto-prod (France Central) avec une identité disposant de SELECT sur system.information_schema.* et sur les tables prod_governance.registry.ref_*, ainsi que de CREATE/MODIFY sur prod_governance.registry si vous matérialisez L01_asset_inventory.
+
+- **Catalogues exclus :**
+  Vérifier le filtre WHERE catalog_name NOT IN ('system', 'samples', 'hive_metastore') afin d'éviter le bruit des catalogues système ou d'exemple.
+
+- **Cohérence des noms :**
+  Confirmer que les couches Médaillon suivent bien les préfixes bronze_*, silver_*, gold_* sur prod_manufacturing, prod_supply_chain, prod_rd_qualite et prod_governance.
+
+  ## 2. Explication pas à pas de 01_inventaire_patrimoine_c01.sql
+
+  
+**1.Bindings Workspaces ↔ Catalogues (LEFT JOIN ref_workspaces)**
+
+- Croise system.information_schema.catalogs, catalog_workspace_bindings et ref_workspaces pour identifier les catalogues inconnus ou non référencés.
+
+- Signale les bindings non conformes (ex. un catalogue prod_* hors prod_governance rattaché à un workspace UAT ou DEV).
+
+**2. Schémas & Volumes (LEFT JOIN ref_data_owners)**
+
+- Classe les schémas par couche (Bronze, Silver, Gold, Gouvernance) et rattache les volumes UC ainsi que le Data Owner déclaré au niveau du périmètre.
+
+**3. Tables, Vues & Résolution des Data Owners (L01_asset_inventory)**
+
+- Extrait les objets UC (formats, propriétaires techniques, commentaires, métriques/dates de modification).
+
+- Résout le Data Owner métier, le périmètre réglementaire et le statut de validation par priorité table > schema > catalog via LEFT JOIN ref_data_owners.
+
+**4. Colonnes & Pré-classification de sensibilité**
+
+- Liste colonnes et types UC tout en repérant les champs sensibles (PII/RGPD, identifiants/VIN/GPS, clés de cloisonnement comme code_usine et exigences IATF 16949).
+
+## 3. Précautions à prendre
+
+- **Ne pas écraser les tables ref_:**
+Toutes les jointures vers ref_workspaces et ref_data_owners doivent rester des LEFT JOIN en lecture seule.
+
+- **Vérifier les doublons de règles d'ownership :**
+Si ref_data_owners contient plusieurs lignes au même niveau (catalog, schema, table), la résolution par priorité peut produire des lignes multiples sans déduplication (QUALIFY / agrégation).
+
+- Gérer les volumes et permissions information_schema : selon les droits du compte d'exécution, certaines métadonnées de stockage ou de volumes peuvent être masquées ou vides ; vérifier les colonnes NULL avant export Excel.
+
+- **Matérialisation vs requête :**
+Si vous alimentez prod_governance.registry.L01_asset_inventory, privilégiez un MERGE ou un remplacement contrôlé de ce snapshot technique (jamais sur les tables ref_*) et archivez le query_id.
+
+**Requêtes de contrôle immédiat après exécution**
+>
+     -- 1. Vérifier les bindings catalog/workspace non conformes
+     SELECT catalog_name, workspace_id, workspace_name, environment, binding_check_status
+     FROM prod_governance.registry.L01_asset_inventory
+     WHERE binding_check_status != 'CONFORME'
+     ORDER BY catalog_name, workspace_name;
+
+     -- 2. Vérifier la couverture des Data Owners et descriptions sur les tables critiques
+      SELECT catalog_name,
+            COUNT(*) AS nb_objets,
+            SUM(CASE WHEN business_owner = 'NON DÉCLARÉ' THEN 1 ELSE 0 END) AS sans_owner,
+            SUM(CASE WHEN COALESCE(comment, '') = '' THEN 1 ELSE 0 END) AS sans_commentaire
+     FROM prod_governance.registry.L01_asset_inventory
+     GROUP BY catalog_name
+     ORDER BY catalog_name;
+>

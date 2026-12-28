@@ -95,13 +95,6 @@ Pour chaque environnement il faut échanger avec le Data owner pour qu'il confir
 
 - Format legacy (ANO-08) : dossiers_homologation_ue est une table EXTERNAL au format PARQUET (conversion vers DELTA et règles de rétention 15 ans prévues en C02 / C04).
 
-# 5- Grille de décision & Fiche de signature (à remplir en séance)
-
-Fiche de validation à mettre à jour lors des reunions qui servira de preuve de confirmation ou de validation de la cartographie et surtout des anomalies constatées:
-
-<img width="1826" height="160" alt="image" src="https://github.com/user-attachments/assets/c32f810f-5488-4156-b3c9-8ec2096c86d1" />
-
-
 
 # 5. Formaliser et tracer les validations (piste d'audit)
 Pour qu'une validation soit opposable lors d'un audit IATF 16949 ou RGPD, ne vous contentez pas d'un accord oral en réunion :
@@ -158,3 +151,9 @@ Une fois les signatures recueillies, exécutez la mise à jour ciblée sur prod_
          updated_at    = current_timestamp()
      WHERE anomaly_id = 'ANO-06';
 >
+
+# 6- Grille de décision & Fiche de signature (à remplir en séance)
+
+Fiche de validation à mettre à jour servira de preuve de confirmation ou de validation de la cartographie par les owners et surtout des anomalies constatées:
+
+<img width="1826" height="160" alt="image" src="https://github.com/user-attachments/assets/c32f810f-5488-4156-b3c9-8ec2096c86d1" />

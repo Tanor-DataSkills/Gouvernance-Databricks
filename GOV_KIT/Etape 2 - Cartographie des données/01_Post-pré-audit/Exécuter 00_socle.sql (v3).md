@@ -65,6 +65,17 @@ Relire les valeurs MERGE INTO (workspace_id, OWN-01 à OWN-05, ANO-01 à ANO-08,
 
 Après validation de l'exécution de 00_socle.sql, passez à 01_ref_catalogue_anomalies.sql (étape 2/5). 
 
+## 4. Requêtes de contrôle pour validation
+>
+    --Verification de la reussite du 00_socle.sql
+
+    SELECT COUNT(*)  
+    FROM  prod_governance.registry.ref_workspaces
+
+    --Affichage de l'historique complet
+    DESCRIBE HISTORY prod_governance.registry.ref_workspaces;
+>
+
 ## Exécution du 01_ref_catalogue_anomalies.sql 
 
 La 01_ref_catalogue_anomalies.sql est l'étape 2/5 du dispositif : il crée et alimente de manière idempotente le répertoire de référence prod_governance.registry.ref_catalogue_anomalies (25 clés detection_key), utilisé ensuite par les jointures et vues d'export pour normaliser les anomalies (ref_anomalies_registre) et leurs actions types.   

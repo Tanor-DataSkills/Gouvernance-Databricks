@@ -157,3 +157,55 @@ Une fois les signatures recueillies, exécutez la mise à jour ciblée sur prod_
 Fiche de validation à mettre à jour servira de preuve de confirmation ou de validation de la cartographie par les owners et surtout des anomalies constatées:
 
 <img width="1826" height="160" alt="image" src="https://github.com/user-attachments/assets/c32f810f-5488-4156-b3c9-8ec2096c86d1" />
+
+Archiver la preuve : sauvegarder le courriel de validation (PDF) et le compte-rendu daté dans le même espace documentaire sécurisé que votre dossier de pré-audit C01.
+
+# Conclusion
+Le premier chantier en gouvernance Databricks est la cartographie donnant un inventaire complet de l'existant. Une fois le premier livrable fournit on organise une réunion de présentation des résultats d'audit.Un email doit etre envoyé à chaque Owner pour qu'il valide la cartographie le concernant.
+S'il fait un retour favorable ou avec reserve sur les anomalies il faut utiliser une requête SQL pour enregistrer l'information de validation dans la table ref_owner puis produire une preuve de validation(xlxs).
+Pour clôturer le chantier 1, il faut traiter les 2 premieres anomalies P0(Critiques à traiter rapidement):
+
+- **Appliquez ACT-01** (Révoquer SELECT à account users sur prod_manufacturing.bronze_mes) pour corriger l'anomalie **ANO 1** (Privilège SELECT accordé à 'account users' sur le schéma bronze_mes exposant les matricules et noms des opérateurs à toute l'entreprise)
+  
+- **Appliquez ACT-02**(Retirer le binding READ_ONLY de prod_manufacturing vers ws-auto-uat) pour corriger l'anomalie **ANO 2** (Le workspace de recette (ws-auto-uat) possède un binding READ_ONLY vers prod_manufacturing, permettant la lecture de données PII de production en recette).
+
+Nous pouvons vérifier l'impact des actions 1 & 2 à l'aide des requêtes de bindings et de 00_Select Account ussers.sql présent dans 00_Pré-audit:
+
+>
+      -- Détecter les bindings de catalogues prod_* vers des workspaces non-prod (à croiser avec workspace_id UAT/DEV)
+       SELECT b.catalog_name,
+         c.catalog_owner,
+         b.workspace_id,
+         b.binding_type,
+          CASE
+           WHEN b.catalog_name LIKE 'prod_%'
+            AND b.catalog_name != 'prod_governance'
+            AND CAST(b.workspace_id AS STRING) != '<WORKSPACE_ID_PROD>'
+           THEN 'ANOMALIE_POTENTIELLE (ANO_UAT_PROD_BINDING)'
+           ELSE 'A_VERIFIER'
+          END AS pre_diagnostic
+       FROM system.information_schema.catalog_workspace_bindings b
+       LEFT JOIN system.information_schema.catalogs c
+        ON b.catalog_name = c.catalog_name
+       WHERE b.catalog_name LIKE 'prod_%'
+      ORDER BY b.catalog_name, b.workspace_id;
+
+
+      -- B. Privilèges ouverts (`account users`) ou nominatifs (`user.*`) en production
+
+      -- Détecter accès à 'account users' ou attributions directes à des utilisateurs sur prod_*
+      SELECT 'CATALOG' AS niveau, catalog_name AS cible, grantee, privilege_type
+      FROM system.information_schema.catalog_privileges
+      WHERE catalog_name LIKE 'prod_%' AND (grantee = 'account users' OR grantee LIKE '%@%')
+      UNION ALL
+      SELECT 'SCHEMA', CONCAT(catalog_name, '.', schema_name), grantee, privilege_type
+       FROM system.information_schema.schema_privileges
+      WHERE catalog_name LIKE 'prod_%' AND (grantee = 'account users' OR grantee LIKE '%@%')
+      UNION ALL
+      SELECT 'TABLE', CONCAT(table_catalog, '.', table_schema, '.', table_name), grantee, privilege_type
+      FROM system.information_schema.table_privileges
+      WHERE table_catalog LIKE 'prod_%' AND (grantee = 'account users' OR grantee LIKE '%@%')
+      ORDER BY niveau, cible, grantee;
+>
+  
+La phase suivante après la validation, enregistrement dans le catalogue de gouvernance et conservation des preuves on peut clôturer le chantier C1 avec les étapes suivantes

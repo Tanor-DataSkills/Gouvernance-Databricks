@@ -19,7 +19,8 @@ S'assurer que 01_ref_catalogue_anomalies.sql sera exécuté juste après (étape
 **Périmètre des données initiales :** 
 Relire les valeurs MERGE INTO (workspace_id, OWN-01 à OWN-05, ANO-01 à ANO-08, ACT-01 à ACT-08) pour vérifier qu'aucun ID ne correspond déjà à un enregistrement différent en environnement.  
 
-Il s'agit de bien cerner les valeurs à saisir pour les MERGE into pour les tables 
+> [!NOTE]
+> Il s'agit de bien cerner les valeurs à saisir pour les MERGE into pour les tables 
 
 ## Etapes d'execution:
 

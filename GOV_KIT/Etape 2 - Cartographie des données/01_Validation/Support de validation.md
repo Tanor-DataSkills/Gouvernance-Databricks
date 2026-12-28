@@ -1,6 +1,7 @@
 # Validation de la cartographie
 
-Après la phase de pré-audit chaque Data owner doit confirmer(valider) si la cartographie reflète réellement l'existant dans son métier. Sa décision repose sur l'onglet 01_Synthèse_Validation donnant pour chaque catalog:
+Après la phase de Post-pré-audit nous obtenons notre premier livrable qui cartographie l'ensemble de l'environnement Databricks.Pour présenter efficacement votre premier livrable (L01 – Cartographie du patrimoine, registre d'anomalies et plan d'actions C01) aux Data Owners métiers (M. Laurent Moreau, Mme Claire Lefèvre, M. Henri Delacroix) sans les noyer dans la technique SQL, l'objectif est d'adopter une approche orientée risques métier, conformité (RGPD / IATF 16949) et décisions.
+Chaque Data owner doit confirmer(valider) si la cartographie reflète réellement l'existant dans son métier. Sa décision repose sur l'onglet 01_Synthèse_Validation donnant pour chaque catalog:
 - Le nombre de Schemas
 - Le nombre de Tables/ Views
 - Le nombre de Volume UC
@@ -15,6 +16,21 @@ Voici un support de validation prêt à l'emploi pour animer le comité L01 – 
 
 **Objectif :** valider l'exhaustivité du patrimoine de données identifié dans Unity Catalog (uc-metastore-france-central — France Central), confirmer les Data Owners métiers et périmètres réglementaires (RGPD, IATF 16949 / traçabilité 15 ans, secret industriel), et acter les anomalies ainsi que les actions prioritaires (P0 / P1).
 
+# 2. Déroulé recommandé du Comité de Validation (45 à 60 min)
+Introduction & Contexte (5 min) : rappeler l'objectif du chantier C01 (maîtriser le patrimoine, sécuriser RGPD & IATF 16949) et préciser que le socle prod_governance est déjà déployé sans aucun impact sur la production.
+
+Revue des urgences P0 déjà identifiées / traitées (10 min) : présenter factuellement les risques critiques (ANO-01 accès ouvert sur bronze_mes, ANO-02 binding UAT vers PROD) et confirmer l'accord de révocation / retrait de binding (ACT-01, ACT-02).
+
+Validation par domaine — Tour de table (25 min) : passer en revue les 3 périmètres un par un pour valider trois points précis :
+
+Le nom du Data Owner métier (et de son relais Data Steward).
+
+La criticité / sensibilité des tables identifiées (PII, VIN, pièces de sécurité IATF).
+
+La priorité et l'échéance des actions P1 à P3 (ACT-03 à ACT-08).
+
+Clôture & Prochaines étapes (5 min) : acter les décisions, préciser la date d'envoi du compte-rendu et annoncer le lancement du chantier suivant (C02 – parité DEV/UAT/PROD et DDL).
+
 **Participants :**
 
 - M. Laurent Moreau (Directeur Industriel — prod_manufacturing)
@@ -25,13 +41,13 @@ Voici un support de validation prêt à l'emploi pour animer le comité L01 – 
 
 - Lead Gouvernance / Architecte Databricks / CDO (animation et mise à jour des référentiels) Tanor
 
-# 2. Synthèse chiffrée à présenter par domaine
+# 3. Synthèse chiffrée à présenter par domaine
 
 Le fichier de synthèse à présenter correspond à l'onglet **01_Synthèse_Validation**
 
 <img width="1801" height="203" alt="image" src="https://github.com/user-attachments/assets/f48e5b0c-5ec5-4545-be70-a37aeb0ec40e" />
 
-# 3. Points de revue et décisions attendues par Data Owner
+# 4. Points de revue et décisions attendues par Data Owner
 
 ## A. prod_manufacturing — M. Laurent Moreau (avec M. Henri Delacroix sur silver_qualite)
 
@@ -69,12 +85,16 @@ Le fichier de synthèse à présenter correspond à l'onglet **01_Synthèse_Vali
 
 - Format legacy (ANO-08) : dossiers_homologation_ue est une table EXTERNAL au format PARQUET (conversion vers DELTA et règles de rétention 15 ans prévues en C02 / C04).
 
-# 4- Grille de décision & Fiche de signature (à remplir en séance)
+# 5- Grille de décision & Fiche de signature (à remplir en séance)
 
 <img width="1826" height="160" alt="image" src="https://github.com/user-attachments/assets/c32f810f-5488-4156-b3c9-8ec2096c86d1" />
 
 # 5. Requête SQL pour enregistrer la validation dans ref_data_owners après la réunion
 
+Pour qu'une validation soit opposable lors d'un audit IATF 16949 ou RGPD, ne vous contentez pas d'un accord oral en réunion :
+Envoyer un courriel de confirmation sous 24 h résumant les décisions par domaine, avec demande de réponse écrite (« Bon pour accord » ou réserves précises) sous 5 jours ouvrés.
+
+Mettre à jour vos tables de gouvernance dès réception des retours via des UPDATE ciblés (sans réexécuter 00_socle.sql en écrasant l'existant) :
 Une fois les signatures recueillies, exécutez la mise à jour ciblée sur prod_governance.registry.ref_data_owners (la vue v_synthese_domaine_c01 et l'onglet 01_Synthèse_Validation refléteront alors le statut validé sans ressaisir l'inventaire) :
 
 
@@ -94,3 +114,42 @@ Une fois les signatures recueillies, exécutez la mise à jour ciblée sur prod_
  
 
 >
+
+ou bien 
+
+>
+     -- 1. Enregistrer la validation d'un Data Owner dans ref_data_owners
+     UPDATE prod_governance.registry.ref_data_owners
+     SET validation_status = 'VALIDE',
+         validation_date   = DATE '2026-12-28',
+         updated_by        = current_user(),
+         updated_at        = current_timestamp()
+     WHERE owner_rule_id = 'OWN-01'; -- Adapter selon OWN-01..OWN-04
+
+     -- 2. Consigner un arbitrage ou une réserve dans ref_anomalies_registre
+     UPDATE prod_governance.registry.ref_anomalies_registre
+     SET analyst_notes = CONCAT(COALESCE(analyst_notes, ''), ' | Validé comité C01 le 28/12/2026 par M. Moreau.'),
+         updated_by    = current_user(),
+         updated_at    = current_timestamp()
+     WHERE anomaly_id = 'ANO-06';
+>
+
+# 6. Modèle de courriel de restitution et demande de validation
+
+Objet : [Gouvernance Data C01] Compte-rendu & validation de la cartographie – Périmètre [Domaine]
+
+Bonjour,
+
+Suite à notre comité de gouvernance Unity Catalog du [date], vous trouverez en pièce jointe la synthèse du livrable L01 pour votre périmètre ([ex. prod_manufacturing]).
+
+Pour rappel, le socle technique (prod_governance) a été déployé sans impact sur les flux de production. Merci de bien vouloir me confirmer par retour de mail d'ici le [date + 5j] votre accord (ou vos éventuelles réserves) sur les 3 points suivants :
+
+1. Responsabilité (Data Owner) : confirmation de votre rôle sur [catalogue / schéma].
+
+2. Actifs critiques & conformité : validation de la classification des tables identifiées (RGPD / IATF 16949).
+
+3. Plan d'actions : validation des priorités P0/P1 et des échéances associées (ACT-XX).
+
+Dès réception de votre retour, votre validation sera enregistrée dans notre registre officiel de gouvernance (prod_governance.registry.ref_data_owners).
+
+Cordialement,

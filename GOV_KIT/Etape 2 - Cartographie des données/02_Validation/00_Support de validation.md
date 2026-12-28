@@ -17,19 +17,24 @@ Voici un support de validation prêt à l'emploi pour animer le comité L01 – 
 **Objectif :** valider l'exhaustivité du patrimoine de données identifié dans Unity Catalog (uc-metastore-france-central — France Central), confirmer les Data Owners métiers et périmètres réglementaires (RGPD, IATF 16949 / traçabilité 15 ans, secret industriel), et acter les anomalies ainsi que les actions prioritaires (P0 / P1).
 
 # 2. Déroulé recommandé du Comité de Validation (45 à 60 min)
-Introduction & Contexte (5 min) : rappeler l'objectif du chantier C01 (maîtriser le patrimoine, sécuriser RGPD & IATF 16949) et préciser que le socle prod_governance est déjà déployé sans aucun impact sur la production.
 
-Revue des urgences P0 déjà identifiées / traitées (10 min) : présenter factuellement les risques critiques (ANO-01 accès ouvert sur bronze_mes, ANO-02 binding UAT vers PROD) et confirmer l'accord de révocation / retrait de binding (ACT-01, ACT-02).
+- **Introduction & Contexte (5 min) :**
+  Rappeler l'objectif du chantier C01 (maîtriser le patrimoine, sécuriser RGPD & IATF 16949) et préciser que le socle prod_governance est déjà déployé sans aucun impact sur la production.
 
-Validation par domaine — Tour de table (25 min) : passer en revue les 3 périmètres un par un pour valider trois points précis :
+- **Revue des urgences P0 déjà identifiées / traitées (10 min) :**
 
-Le nom du Data Owner métier (et de son relais Data Steward).
+  Présenter factuellement les risques critiques (ANO-01 accès ouvert sur bronze_mes, ANO-02 binding UAT vers PROD) et confirmer l'accord de révocation / retrait de binding (ACT-01, ACT-02).
 
-La criticité / sensibilité des tables identifiées (PII, VIN, pièces de sécurité IATF).
+- **Validation par domaine — Tour de table (25 min) :**  Passer en revue les 3 périmètres un par un pour valider trois points précis :
 
-La priorité et l'échéance des actions P1 à P3 (ACT-03 à ACT-08).
+  1- Le nom du Data Owner métier (et de son relais Data Steward).
 
-Clôture & Prochaines étapes (5 min) : acter les décisions, préciser la date d'envoi du compte-rendu et annoncer le lancement du chantier suivant (C02 – parité DEV/UAT/PROD et DDL).
+  2- La criticité / sensibilité des tables identifiées (PII, VIN, pièces de sécurité IATF).
+
+  3- La priorité et l'échéance des actions P1 à P3 (ACT-03 à ACT-08).
+
+- **Clôture & Prochaines étapes (5 min) :**
+  Acter les décisions, préciser la date d'envoi du compte-rendu et annoncer le lancement du chantier suivant (C02 – parité DEV/UAT/PROD et DDL).
 
 **Participants :**
 
@@ -43,7 +48,7 @@ Clôture & Prochaines étapes (5 min) : acter les décisions, préciser la date 
 
 # 3. Synthèse chiffrée à présenter par domaine
 
-Le fichier de synthèse à présenter correspond aux ongletq  **00_Comite_Direction** et **01_Synthèse_Validation**
+Le fichier de synthèse à présenter correspond aux onglet  **00_Comite_Direction** et **01_Synthèse_Validation**
 
 <img width="1816" height="531" alt="image" src="https://github.com/user-attachments/assets/e60e8678-f2ee-4fa7-ab40-7848c3dd8a16" />
 
@@ -91,7 +96,7 @@ Le fichier de synthèse à présenter correspond aux ongletq  **00_Comite_Direct
 
 # 5- Grille de décision & Fiche de signature (à remplir en séance)
 
-Fiche de validation à mettre à jour lors des reunions:
+Fiche de validation à mettre à jour lors des reunions qui servira de preuve de confirmation ou de validation de la cartographie et surtout des anomalies constatées:
 
 <img width="1826" height="160" alt="image" src="https://github.com/user-attachments/assets/c32f810f-5488-4156-b3c9-8ec2096c86d1" />
 

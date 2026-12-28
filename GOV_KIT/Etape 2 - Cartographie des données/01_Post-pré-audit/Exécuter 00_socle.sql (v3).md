@@ -20,40 +20,44 @@ S'assurer que 01_ref_catalogue_anomalies.sql sera exécuté juste après (étape
 Relire les valeurs MERGE INTO (workspace_id, OWN-01 à OWN-05, ANO-01 à ANO-08, ACT-01 à ACT-08) pour vérifier qu'aucun ID ne correspond déjà à un enregistrement différent en environnement.  
 
 > [!NOTE]
-> Il s'agit de bien cerner les valeurs à saisir pour les MERGE into pour les tables 
+> Il s'agit de bien cerner les valeurs à saisir pour les MERGE into pour les 4 tables ref_workspaces, ref_data_owners, ref_anomalies_registre, ref_plan_actions
 
-## Etapes d'execution:
+## 2. Explication pas à pas de 00_socle.sql
 
-### Étape 1 — Création du catalogue de gouvernance
+**1- Création du catalogue et des 5 schémas (CREATE ... IF NOT EXISTS)**
 
-CREATE CATALOG IF NOT EXISTS prod_governance isole tout le dispositif de pilotage (registres, ABAC, audit, lignage, sharing) dans un catalogue dédié, sans toucher aux catalogues métiers (prod_manufacturing, prod_supply_chain, prod_rd_qualite).
+- Met en place prod_governance et les schémas registry (DDL, rétention, contrats, référentiels, anomalies), abac (masques/filtres), audit (archives des logs), lineage (vues d'impact) et sharing (Delta Sharing).
 
-### Étape 2 — Création des 5 schémas fonctionnels
+**2-Attribution des droits socle (GRANT ...)**
 
-**registry :** tables de référence, inventaires, anomalies, plan d'actions et DDL.
+- Donne la lecture/usage sur prod_governance à GRP_DBX_STEWARDS_PROD, l'accès audit (et USE CATALOG) à GRP_DBX_AUDITORS, l'exécution des fonctions abac à account users, et les droits d'écriture/création de tables sur le catalogue à GRP_DBX_SP_PIPELINES.
 
-**abac :** fonctions de masquage (column masks) et de filtrage (row filters).
+**3- Création des 4 tables Delta de référentiel humain (CREATE TABLE IF NOT EXISTS ... USING DELTA)**
 
-**audit :** archives des logs d'audit.
+- ref_workspaces : correspondance workspace_id / workspace_name, environnement et politique attendue.
 
-**lineage :** vues de lignage et d'impact.
+- ref_data_owners : rattachement des Data Owners métiers, périmètres réglementaires et statuts de validation.
 
-**sharing :** vues exposées via Delta Sharing.
+- ref_anomalies_registre : registre des anomalies constatées, relié à ref_catalogue_anomalies via detection_key.
 
-### Étape 3 — Attribution des privilèges de base (GRANT)
+- ref_plan_actions : suivi des actions correctives (P0–P3), responsables, échéances et liens vers anomaly_id.
 
-GRP_DBX_STEWARDS_PROD : lecture/usage sur prod_governance.
+**4- Alimentation idempotente par MERGE INTO**
 
-GRP_DBX_AUDITORS : accès catalogue + lecture sur prod_governance.audit.
+- Chaque bloc compare la source à la table cible sur sa clé (workspace_id, owner_rule_id, anomaly_id, action_id) et n'insère que les lignes absentes (WHEN NOT MATCHED THEN INSERT) avec current_user() et current_timestamp().
 
-account users : uniquement USE CATALOG + USE SCHEMA, EXECUTE sur prod_governance.abac (nécessaire pour l'évaluation des fonctions ABAC).
+- Comme il n'y a pas de clause WHEN MATCHED THEN UPDATE, une réexécution ne réécrase pas les validations, notes d'analystes ou statuts déjà modifiés.
 
-GRP_DBX_SP_PIPELINES : droits d'alimentation (SELECT, MODIFY, CREATE TABLE) pour les pipelines techniques.
 
-### Étape 4 — Création des 4 tables Delta de référentiel humain
+## 3. Précautions à prendre
 
-ref_workspaces, ref_data_owners, ref_anomalies_registre et ref_plan_actions sont créées en USING DELTA avec IF NOT EXISTS et des colonnes de traçabilité (updated_by, updated_at).
+- **Ne pas ajouter WHEN MATCHED THEN UPDATE à l'aveugle :**
+  Cela écraserait les saisies humaines (validation_status, status des anomalies/actions, analyst_notes).
+- **Attention aux GRANT larges :**
+  GRANT ... ON CATALOG prod_governance s'applique par héritage aux schémas existants et futurs ; vérifier que GRP_DBX_SP_PIPELINES ne doit pas écrire dans audit ou abac si une séparation plus stricte est exigée.
+- **Cohérence des workspace_id :**
+  Les identifiants 1001001, 1002002 et 1003003 sont des exemples ; remplacez-les par les vrais IDs de votre Account Console avant d'exécuter si nécessaire.
+- **Dépendance detection_key :**
+  ref_anomalies_registre ne déclare pas de clé étrangère SQL stricte ; sans exécuter 01_ref_catalogue_anomalies.sql ensuite, les jointures d'enrichissement afficheront des libellés par défaut.
+- **Contrôle post-exécution :** lancer un SELECT COUNT(*) et un DESCRIBE HISTORY sur les 4 tables ref_*, puis archiver le query_id et le statut d'exécution dans votre dossier de suivi.
 
-### Étape 5 — Alimentation idempotente via MERGE INTO
-
-Chaque bloc compare la source à la table cible sur sa clé primaire (workspace_id, owner_rule_id, anomaly_id, action_id) et n'exécute que WHEN NOT MATCHED THEN INSERT (avec detection_key aligné sur ref_catalogue_anomalies).

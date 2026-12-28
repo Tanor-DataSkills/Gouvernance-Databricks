@@ -1,4 +1,6 @@
-# Exécuter 00_socle.sql (v3)
+# Post pré-audit
+
+## Exécuter 00_socle.sql (v3)
 
 Créer le catalogue prod_governance, les 5 schémas (registry, abac, audit, lineage, sharing), les droits de base et les 4 tables de référentiel humain (ref_workspaces, ref_data_owners, ref_anomalies_registre, ref_plan_actions), alimentées via MERGE INTO ... WHEN NOT MATCHED THEN INSERT.
 
@@ -61,6 +63,66 @@ Relire les valeurs MERGE INTO (workspace_id, OWN-01 à OWN-05, ANO-01 à ANO-08,
   ref_anomalies_registre ne déclare pas de clé étrangère SQL stricte ; sans exécuter 01_ref_catalogue_anomalies.sql ensuite, les jointures d'enrichissement afficheront des libellés par défaut.
 - **Contrôle post-exécution :** lancer un SELECT COUNT(*) et un DESCRIBE HISTORY sur les 4 tables ref_*, puis archiver le query_id et le statut d'exécution dans votre dossier de suivi.
 
-## Prochaine étape
-
 Après validation de l'exécution de 00_socle.sql, passez à 01_ref_catalogue_anomalies.sql (étape 2/5). 
+
+## Exécution du 01_ref_catalogue_anomalies.sql 
+
+La 01_ref_catalogue_anomalies.sql est l'étape 2/5 du dispositif : il crée et alimente de manière idempotente le répertoire de référence prod_governance.registry.ref_catalogue_anomalies (25 clés detection_key), utilisé ensuite par les jointures et vues d'export pour normaliser les anomalies (ref_anomalies_registre) et leurs actions types.   
+
+## 1. Préparation avant exécution
+
+- **Ordre respecté :**
+  Vérifier que 00_socle.sql (étape 1/5) a bien été exécuté et que le catalogue prod_governance ainsi que le schéma registry existent.
+
+- **Droits SQL :**
+  Exécuter depuis ws-auto-prod (France Central) avec une identité disposant de CREATE TABLE / MODIFY sur prod_governance.registry (ex. GRP_DBX_ADMIN_UC ou GRP_DBX_SP_PIPELINES).  
+
+- **Alignement des clés :**
+  Contrôler que les detection_key déjà présentes dans ref_anomalies_registre (notamment ANO-02, ANO-05, ANO-07) correspondent bien aux codes du catalogue afin d'éviter des lignes « non référencées » dans les vues.  
+
+- **Warehouse / contexte :**
+  Sélectionner un SQL Warehouse actif rattaché au metastore uc-metastore-france-central et vérifier l'absence de verrouillage ou de transaction concurrente sur la table cible.
+
+
+## 2. Explication pas à pas de 01_ref_catalogue_anomalies.sql
+
+**1.Création idempotente de la table Delta** (CREATE TABLE IF NOT EXISTS prod_governance.registry.ref_catalogue_anomalies ... USING DELTA)
+
+- **Définit le schéma du référentiel :**
+
+  Clé technique detection_key (NOT NULL), governance_category, default_severity, anomaly_type_label, typical_description, primary_risk, recommended_action, remediation_sql_template, default_workstream, is_active et colonnes de traçabilité (updated_by, updated_at).
+
+**2.Construction du jeu source** (USING (...) AS src)
+
+- **Agrège par UNION ALL 25 types d'anomalies répartis sur 7 familles :**
+
+  Permissions & Sécurité, Isolation Environnements, Ownership & Identités, Documentation & Métadonnées, Parité DEV / UAT / PROD, Lignage & Exfiltration, et Rétention & Conformité.
+
+**3.Jointure et insertion non destructive** (MERGE INTO ... ON tgt.detection_key = src.detection_key)
+
+- Compare les clés existantes dans la table cible avec le référentiel.
+
+- Applique uniquement WHEN NOT MATCHED THEN INSERT en renseignant is_active = TRUE, updated_by = current_user() et updated_at = current_timestamp().
+
+- N'ayant pas de WHEN MATCHED THEN UPDATE, une réexécution n'écrase pas vos adaptations locales (libellés, sévérités ajustées, modèles SQL enrichis ou désactivation d'une règle via is_active = FALSE).
+
+## 3. Précautions à prendre
+
+- Ne pas ajouter WHEN MATCHED THEN UPDATE à l'aveugle : cela réinitialiserait les personnalisations faites par l'équipe Gouvernance ou le RSSI après la mise en production.
+- Vérifier les placeholders dans les modèles SQL : la colonne remediation_sql_template contient des gabarits (<cat>, <sch>, <table>, <col>, GRP_DBX_...) ; ne jamais copier-coller ces modèles en production sans substitution préalable.
+- Échappement des quotes et backticks : en cas d'ajout manuel de nouvelles règles dans le UNION ALL, respecter l'échappement SQL des apostrophes doublées ('') et des identifiants entre backticks.
+- Gestion des évolutions futures : pour modifier une règle existante, privilégier un UPDATE ciblé sur detection_key (avec updated_by et updated_at) plutôt que de réécrire le script d'initialisation.
+- Contrôle post-exécution : vérifier le volume (25 lignes attendues), l'unicité de detection_key et l'historique Delta (DESCRIBE HISTORY), puis archiver le query_id dans le dossier de suivi.
+
+**Requêtes de contrôle immédiat après exécution de  01_ref_catalogue_anomalies.sql**
+>
+     SELECT COUNT(*) AS nb_regles,
+            COUNT(DISTINCT detection_key) AS nb_cles_uniques,
+            SUM(CASE WHEN is_active THEN 1 ELSE 0 END) AS nb_actives
+     FROM prod_governance.registry.ref_catalogue_anomalies;
+
+     DESCRIBE HISTORY prod_governance.registry.ref_catalogue_anomalies LIMIT 5;
+
+>
+
+Souhaitez-vous que nous passions aux contrôles d'alignement entre `ref_anomalies_registre` et `ref_catalogue_anomalies` avant de lancer l'étape **3/5** (`01_inventaire_patrimoine_c01.sql`)[cite: 1, 2, 3, 4] ?

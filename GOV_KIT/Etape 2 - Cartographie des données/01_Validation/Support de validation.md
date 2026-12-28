@@ -47,6 +47,7 @@ Le fichier de synthèse à présenter correspond aux ongletq  **00_Comite_Direct
 
 <img width="1816" height="531" alt="image" src="https://github.com/user-attachments/assets/e60e8678-f2ee-4fa7-ab40-7848c3dd8a16" />
 
+---
 
 <img width="1801" height="203" alt="image" src="https://github.com/user-attachments/assets/f48e5b0c-5ec5-4545-be70-a37aeb0ec40e" />
 

@@ -91,6 +91,8 @@ Le fichier de synthèse à présenter correspond aux ongletq  **00_Comite_Direct
 
 # 5- Grille de décision & Fiche de signature (à remplir en séance)
 
+Fiche de validation à mettre à jour lors des reunions:
+
 <img width="1826" height="160" alt="image" src="https://github.com/user-attachments/assets/c32f810f-5488-4156-b3c9-8ec2096c86d1" />
 
 # 5. Requête SQL pour enregistrer la validation dans ref_data_owners après la réunion( Post_ Validation Updates.sql)

@@ -93,7 +93,7 @@ Le fichier de synthèse à présenter correspond aux ongletq  **00_Comite_Direct
 
 <img width="1826" height="160" alt="image" src="https://github.com/user-attachments/assets/c32f810f-5488-4156-b3c9-8ec2096c86d1" />
 
-# 5. Requête SQL pour enregistrer la validation dans ref_data_owners après la réunion
+# 5. Requête SQL pour enregistrer la validation dans ref_data_owners après la réunion( Post_ Validation Updates.sql)
 
 Pour qu'une validation soit opposable lors d'un audit IATF 16949 ou RGPD, ne vous contentez pas d'un accord oral en réunion :
 Envoyer un courriel de confirmation sous 24 h résumant les décisions par domaine, avec demande de réponse écrite (« Bon pour accord » ou réserves précises) sous 5 jours ouvrés.

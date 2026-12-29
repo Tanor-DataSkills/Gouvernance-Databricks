@@ -79,3 +79,9 @@ Les Mask fonctions déjà créées doivent être rattachées aux tables
       ALTER TABLE prod_rd_qualite.gold_tracabilite_pieces.genealogie_pieces_securite
       ALTER COLUMN vin SET MASK prod_governance.abac.mask_vin;
  >    
+
+
+## 3- Tester le comportement
+Il est indispensable de tester les fonctions avec différents profils utilisateurs.
+
+Exécuter la requête suivante :

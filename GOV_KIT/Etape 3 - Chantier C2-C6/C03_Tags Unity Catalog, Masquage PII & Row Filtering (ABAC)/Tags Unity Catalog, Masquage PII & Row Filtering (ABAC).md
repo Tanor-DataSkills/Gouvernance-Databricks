@@ -30,7 +30,14 @@ Exécuter depuis ws-auto-prod avec un compte disposant de CREATE FUNCTION sur pr
 ## 2. Étape 1 — Créer les fonctions ABAC dans prod_governance.abac
 
 ## A. Filtre de ligne multi-usines (Row Filter sur code_usine)
-On commence par créer la fonction filter_site_usine dans le schema prod_governance.abac
+
+Nous allons créer une fonction SQL filter_site_usine dans le schema prod_governance.abac qui sera appelée lors de chaque consultation des tables de production.
+
+Cette fonction aura une responsabilité unique :
+
+Déterminer si l'utilisateur connecté peut consulter les lignes associées à une usine donnée.
+En prince la fonction filter_site_usine va récupérer pour chaque Fact table la valeur du champs code_usine et filtrer la vue selon l'utilisateur connecté.
+
 >
      CREATE OR REPLACE FUNCTION prod_governance.abac.filter_site_usine(code_usine STRING)
      RETURNS BOOLEAN
@@ -46,3 +53,5 @@ On commence par créer la fonction filter_site_usine dans le schema prod_governa
          OR (is_account_group_member('GRP_DBX_USINE_VALENCIENNES') AND UPPER(code_usine) = 'VALENCIENNES')
      );
 >
+
+## B. Fonctions de masquage dynamique (Column Masks PII / VIN)

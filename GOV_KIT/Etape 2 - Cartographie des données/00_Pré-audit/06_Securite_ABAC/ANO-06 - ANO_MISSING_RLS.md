@@ -356,6 +356,10 @@ La requête ci-dessous permet de lister l'ensemble des MASK column appliquées s
 
 Si aucun masque n’est encore déployé dans votre environnement, la requête renvoie 0 ligne.
 
+La liste des colonnes à masquer se présente sous la forme suivante:
+
+<img width="1470" height="278" alt="image" src="https://github.com/user-attachments/assets/9e55323b-6135-419d-ae2b-2c243cb647ed" />
+
 > [!NOTE]
 > **ABAC Policies**
 

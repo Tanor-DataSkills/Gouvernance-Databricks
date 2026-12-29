@@ -29,6 +29,10 @@ Voici une démarche de bout en bout pour chaque chantier, structurée en phases 
 
 ## C02 — DDL, parité DEV / UAT / PROD et qualité technique
 
+### Problème à résorber (ACT-05 / ANO-07, ANO-08) : 
+
+Les DDL ne sont pas versionnés de façon fiable, les environnements peuvent diverger et des tables legacy au format PARQUET subsistent hors du standard Delta Managed. L’objectif est de rendre la promotion reproductible, testable et auditables, puis de supprimer les formats legacy.
+
 ### Objectif opérationnel : 
 
 Faire de prod_governance.registry la source de vérité des DDL, promouvoir les changements par DABs et éliminer progressivement les tables PARQUET legacy au profit de tables Delta managées.

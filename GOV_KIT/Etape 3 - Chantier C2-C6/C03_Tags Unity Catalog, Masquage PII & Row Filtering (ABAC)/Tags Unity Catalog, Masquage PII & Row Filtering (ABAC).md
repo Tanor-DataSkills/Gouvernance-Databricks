@@ -55,3 +55,11 @@ En prince la fonction filter_site_usine va récupérer pour chaque Fact table la
 >
 
 ## B. Fonctions de masquage dynamique (Column Masks PII / VIN)
+
+Dans Databricks, il est possible de mettre en place des fonctions de masquage (Column Masking) afin de protéger les données sensibles, notamment les informations personnelles, financières ou confidentielles.
+
+La solution recommandée repose sur Unity Catalog et les fonctions SQL définies par l'utilisateur (UDF).
+
+L'objectif est de permettre aux utilisateurs autorisés de consulter les données en clair, tandis que les autres utilisateurs voient une valeur masquée, sans modifier physiquement les données stockées dans les tables.
+
+La liste des colonnes à masquer 

@@ -185,8 +185,6 @@ Il faut au préalable identifier les tables et colonnes critiques(concernées):
 <img width="891" height="436" alt="image" src="https://github.com/user-attachments/assets/a14a190e-72c4-49aa-9e56-941bfe6d89fb" />
 
 
-<img width="891" height="436" alt="image" src="https://github.com/user-attachments/assets/a14a190e-72c4-49aa-9e56-941bfe6d89fb" />
-
 ## Interprétation des anomalies et actions recommandées:
 
 <img width="891" height="313" alt="image" src="https://github.com/user-attachments/assets/dbf5474d-3f32-4173-9446-28c2cd32706f" />

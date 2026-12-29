@@ -59,6 +59,7 @@ Les quatre instructions créent (ou remplacent) des UDF scalaires SQL dans le sc
           WHEN val IS NULL THEN NULL
           ELSE CONCAT(LEFT(val, 3), '***********', RIGHT(val, 3))--conserve le WMI (3 premiers caractères) et les 3 derniers
       END;
+ >
 
 
 ## 2- Rattachement des Column Masks aux tables

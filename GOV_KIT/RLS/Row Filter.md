@@ -7,26 +7,28 @@ Créer une table habilitation_usine à partir des informations sur les users dan
 Prévoyez aussi 2 groupes(platform_admins, direction_nationale_prod) devant avoir un accès global.
 La requete pour créer la table annuaire_users est la suivante:
 
-WITH user_groups AS (
-SELECT
-pg.child_id AS user_id,
-COLLECT_SET(g.display_name) AS groups
-FROM system.access.parent_groups_latest pg
-JOIN system.access.principals_latest g
-ON g.principal_id = pg.parent_id
-AND g.principal_type = 'GROUP'
-AND g.delete_time IS NULL
-WHERE pg.delete_time IS NULL
-GROUP BY pg.child_id
-)
-SELECT
-u.principal_id AS id,
-u.email AS userName,
-u.display_name AS displayName,
-(u.status = 'ACTIVE') AS active,
-COALESCE(ug.groups, ARRAY()) AS groups
-FROM system.access.principals_latest u
-LEFT JOIN user_groups ug
-ON ug.user_id = u.principal_id
-WHERE u.principal_type = 'USER'
-AND u.delete_time IS NULL;
+>
+     WITH user_groups AS (
+     SELECT
+     pg.child_id AS user_id,
+     COLLECT_SET(g.display_name) AS groups
+     FROM system.access.parent_groups_latest pg
+     JOIN system.access.principals_latest g
+     ON g.principal_id = pg.parent_id
+     AND g.principal_type = 'GROUP'
+     AND g.delete_time IS NULL
+     WHERE pg.delete_time IS NULL
+     GROUP BY pg.child_id
+     )
+     SELECT
+     u.principal_id AS id,
+     u.email AS userName,
+     u.display_name AS displayName,
+     (u.status = 'ACTIVE') AS active,
+     COALESCE(ug.groups, ARRAY()) AS groups
+     FROM system.access.principals_latest u
+     LEFT JOIN user_groups ug
+     ON ug.user_id = u.principal_id
+     WHERE u.principal_type = 'USER'
+     AND u.delete_time IS NULL;
+>

@@ -12,6 +12,8 @@ La liste des colonnes à masquer:
 
 Les quatre instructions créent (ou remplacent) des UDF scalaires SQL dans le schéma prod_governance.abac, destinées à être attachées à des colonnes via ALTER TABLE ... ALTER COLUMN ... SET MASK prod_governance.abac.<fn>.
 
+## 1- Création des fonctions de masquage de colonnes
+
 >
       -- 1. Masquage des matricules opérateurs
       CREATE OR REPLACE FUNCTION prod_governance.abac.mask_matricule(val STRING)
@@ -57,3 +59,23 @@ Les quatre instructions créent (ou remplacent) des UDF scalaires SQL dans le sc
           WHEN val IS NULL THEN NULL
           ELSE CONCAT(LEFT(val, 3), '***********', RIGHT(val, 3))--conserve le WMI (3 premiers caractères) et les 3 derniers
       END;
+
+
+## 2- Rattachement des Column Masks aux tables
+
+Les Mask fonctions déjà créées doivent être rattachées aux tables
+
+>
+     -- 1. Attacher les masques PII / VIN
+      ALTER TABLE prod_manufacturing.bronze_mes.raw_operator_badges
+      ALTER COLUMN matricule SET MASK prod_governance.abac.mask_matricule;
+
+      ALTER TABLE prod_supply_chain.bronze_achats.raw_supplier_contacts
+      ALTER COLUMN email SET MASK prod_governance.abac.mask_email;
+
+      ALTER TABLE prod_supply_chain.bronze_achats.raw_supplier_contacts
+      ALTER COLUMN iban SET MASK prod_governance.abac.mask_iban;
+
+      ALTER TABLE prod_rd_qualite.gold_tracabilite_pieces.genealogie_pieces_securite
+      ALTER COLUMN vin SET MASK prod_governance.abac.mask_vin;
+ >    

@@ -352,7 +352,6 @@ La requête ci-dessous permet de lister l'ensemble des MASK column appliquées s
      ORDER BY table_catalog, table_schema, table_name, column_name;
 >
 
-<img width="1302" height="204" alt="image" src="https://github.com/user-attachments/assets/49f3a5c2-4d55-4bef-9b4f-5b854ef67333" />
 
 Si aucun masque n’est encore déployé dans votre environnement, la requête renvoie 0 ligne.
 
@@ -364,5 +363,12 @@ La liste des colonnes à masquer se présente sous la forme suivante:
 > **ABAC Policies**
 
 Vérifier également les éventuelles politiques ABAC (Attribute-Based Access Control) associées au catalogue ou au schéma. Ces politiques peuvent appliquer des restrictions de lignes sans qu'un Row Filter soit directement attaché à chaque table. Databricks recommande cette approche pour centraliser les règles de filtrage sur plusieurs tables. 
+
+### Référentiel de tags des tables et colonnes
+
+Le référentiel de tags doit etre élaboré lors de la phase de pré-audit
+
+<img width="1855" height="364" alt="image" src="https://github.com/user-attachments/assets/f313a20c-3b8e-4dc8-b996-b213cfc87c54" />
+---
 
 <img width="913" height="537" alt="image" src="https://github.com/user-attachments/assets/495a597a-9d82-449b-96c8-82e8f8b35d75" />

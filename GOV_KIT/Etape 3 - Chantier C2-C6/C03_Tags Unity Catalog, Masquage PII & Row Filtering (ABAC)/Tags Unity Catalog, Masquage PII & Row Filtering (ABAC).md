@@ -117,3 +117,10 @@ Les quatre instructions créent (ou remplacent) des UDF scalaires SQL dans le sc
 
 
 ## 3. Étape 2 — Appliquer les Tags Unity Catalog (pii_type, site_usine, criticality)
+
+
+### Référentiel de tags des tables et colonnes
+
+Le référentiel de tags doit etre élaboré lors de la phase de pré-audit
+
+<img width="1855" height="364" alt="image" src="https://github.com/user-attachments/assets/f313a20c-3b8e-4dc8-b996-b213cfc87c54" />

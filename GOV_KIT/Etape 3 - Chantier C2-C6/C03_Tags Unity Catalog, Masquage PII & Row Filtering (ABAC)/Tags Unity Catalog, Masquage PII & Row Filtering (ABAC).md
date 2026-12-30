@@ -158,3 +158,147 @@ Le référentiel de tags doit etre élaboré lors de la phase de pré-audit
       ALTER TABLE prod_rd_qualite.gold_tracabilite_pieces.genealogie_pieces_securite
       ALTER COLUMN vin SET TAGS ('pii_type' = 'vin');
 >
+
+## 4. Étape 3 — Attacher le Row Filter et les Column Masks aux tables
+
+>
+     -- 1. Attacher le filtre de ligne (RLS) sur fact_oee_journalier (ANO-06)
+     ALTER TABLE prod_manufacturing.gold_oee.fact_oee_journalier
+     SET ROW FILTER prod_governance.abac.filter_site_usine ON (code_usine);
+
+     -- 2. Attacher les masques PII / VIN
+     ALTER TABLE prod_manufacturing.bronze_mes.raw_operator_badges
+     ALTER COLUMN matricule SET MASK prod_governance.abac.mask_matricule;
+
+     ALTER TABLE prod_supply_chain.bronze_achats.raw_supplier_contacts
+     ALTER COLUMN email SET MASK prod_governance.abac.mask_email;
+
+     ALTER TABLE prod_supply_chain.bronze_achats.raw_supplier_contacts
+     ALTER COLUMN iban SET MASK prod_governance.abac.mask_iban;
+
+     ALTER TABLE prod_rd_qualite.gold_tracabilite_pieces.genealogie_pieces_securite
+     ALTER COLUMN vin SET MASK prod_governance.abac.mask_vin;
+>
+
+## 5. Étape 4 — Tests de validation et preuves d'audit
+
+Exécutez une matrice de tests sous 4 profils (un utilisateur GRP_DBX_USINE_BRON, un utilisateur GRP_DBX_USINE_DOUAI, un membre GRP_DBX_DIRECTION_INDUS / STEWARDS_PROD, et un compte sans groupe PII) et conservez les sorties CSV + query_id :
+
+>
+     -- Test RLS : chaque usine ne doit voir QUE son code_usine
+      SELECT code_usine, COUNT(*) AS nb_lignes
+      FROM prod_manufacturing.gold_oee.fact_oee_journalier
+      GROUP BY code_usine
+      ORDER BY code_usine;
+
+      -- Vérification des tags, filtres et masques déclarés dans UC
+      SELECT table_catalog, table_schema, table_name, tag_name, tag_value
+      FROM system.information_schema.table_tags
+      WHERE table_catalog IN ('prod_manufacturing', 'prod_supply_chain', 'prod_rd_qualite')
+      ORDER BY table_catalog, table_schema, table_name, tag_name;
+
+      SELECT table_catalog, table_schema, table_name, column_name, tag_name, tag_value
+      FROM system.information_schema.column_tags
+      WHERE table_catalog IN ('prod_manufacturing', 'prod_supply_chain', 'prod_rd_qualite')
+      ORDER BY table_catalog, table_schema, table_name, column_name;
+
+      DESCRIBE TABLE EXTENDED prod_manufacturing.gold_oee.fact_oee_journalier;
+>
+
+## 6. Clôture de ACT-06 et ANO-06 dans les référentiels
+
+Une fois les tests validés par les usines et le RSSI il faut organiser un point avec le comité ((ou à minima avec les parties prenantes concernées : M. Laurent Moreau pour prod_manufacturing, RSSI / DPO et un représentant des usines) pour présentation et validation de la correction des ANO-06 via l'action ACT-06.
+
+### L'enchaînement recommandé (3 temps)
+
+### A- Avant le comité — Passage au statut EN_VERIFICATION (ou EN_RECETTE)**
+
+- Une fois les tags UC, le ROW FILTER (filter_site_usine) et les COLUMN MASK déployés et testés techniquement en UAT puis PROD, ne passez pas tout de suite en CLOS.
+
+- Basculez ANO-06 en EN_VERIFICATION et ACT-06 en EN_VALIDATION avec les preuves de tests (requêtes exécutées sous un profil Bron, un profil Douai et un profil Direction Industrielle + query_id).
+
+### B- Pendant le comité — Revue et validation des preuves (15–20 min)**
+
+- Présenter la matrice de tests au comité / Data Owner (M. Laurent Moreau) et au RSSI :
+
+  - Bron ne voit que les lignes BRON,
+
+  - Douai ne voit que les lignes DOUAI,
+
+  - La Direction Industrielle et les pipelines conservent la vue complète,
+
+  - Les colonnes PII/VIN sont bien masquées pour les profils non habilités.
+
+- Vérifier qu'aucun dashboard BI (OEE) ni pipeline critique n'a été cassé par l'application de la politique ABAC.
+
+### C- Après le comité — Clôture formelle dans les référentiels**
+
+- Dès que l'accord écrit est acté (compte-rendu ou mail de validation archivé avec les preuves de tests), passez alors ACT-06 à TERMINE et ANO-06 à CLOS dans ref_plan_actions et ref_anomalies_registre, en référençant la date du comité dans analyst_notes.
+
+Une fiche de recette / checklist de tests RLS & ABAC prête à être projetée ou jointe au dossier du comité de validation (M. Laurent Moreau, RSSI / DPO, représentants usines) pour ACT-06 et ANO-06.
+
+### D- Grille de recette fonctionnelle (à remplir en séance)
+
+<img width="1806" height="554" alt="image" src="https://github.com/user-attachments/assets/aaa292ed-34a0-43dd-bc1c-548ebeccdb70" />
+
+### E- Requêtes de vérification technique (préparation preuves)
+
+>
+     -- A. Vérifier l'attachement effectif du Row Filter et des Column Masks
+     DESCRIBE TABLE EXTENDED prod_manufacturing.gold_oee.fact_oee_journalier;
+     DESCRIBE TABLE EXTENDED prod_manufacturing.bronze_mes.raw_operator_badges;
+     DESCRIBE TABLE EXTENDED prod_supply_chain.bronze_achats.raw_supplier_contacts;
+     DESCRIBE TABLE EXTENDED prod_rd_qualite.gold_tracabilite_pieces.genealogie_pieces_securite;
+
+     -- B. Contrôler la cohérence des tags UC (tables & colonnes)
+     SELECT table_catalog, table_schema, table_name, tag_name, tag_value
+     FROM system.information_schema.table_tags
+     WHERE table_catalog IN ('prod_manufacturing', 'prod_supply_chain', 'prod_rd_qualite')
+       AND tag_name IN ('criticality', 'regulatory', 'domain', 'abac_rls')
+     ORDER BY table_catalog, table_schema, table_name, tag_name;
+
+     SELECT table_catalog, table_schema, table_name, column_name, tag_name, tag_value
+     FROM system.information_schema.column_tags
+     WHERE table_catalog IN ('prod_manufacturing', 'prod_supply_chain', 'prod_rd_qualite')
+       AND tag_name IN ('pii_type', 'site_usine', 'abac_key')
+     ORDER BY table_catalog, table_schema, table_name, column_name;
+
+     -- C. Contrôler les éventuelles erreurs d'exécution récentes sur la table OEE (audit logs)
+     SELECT event_time, user_identity.email AS user_email, action_name, request_params
+     FROM system.access.audit
+     WHERE event_date >= current_date() - INTERVAL 7 DAYS
+       AND request_params['full_name_arg'] = 'prod_manufacturing.gold_oee.fact_oee_journalier'
+       AND response.status_code != 200
+     ORDER BY event_time DESC
+     LIMIT 50;
+>
+
+### F- Critères d'acceptation & décision du comité
+
+- Go clôture (CLOS / TERMINE) : 100 % des tests RLS-01 à BI-01 en OK, aucune fuite inter-sites constatée, accord écrit de M. Laurent Moreau et du RSSI.
+
+- Go avec réserves (EN_VERIFICATION maintenu) : masques et RLS actifs en production, mais ajustement mineur planifié (ex. périmètre d'un groupe ou rafraîchissement d'un rapport BI) avec échéance datée.
+
+- No-Go (EN_COURS) : tout écart de cloisonnement ou régression critique sur un pipeline de production.
+
+Dès les métiers valident que cloisonnement inter-sites est respecté, les tags configurés et les colonnes sensibles sont masquées alors on passe à la cloture de ACT-06 et ANO-06 dans le referentiel:
+
+>
+    -- À exécuter UNIQUEMENT APRÈS la validation en comité
+    UPDATE prod_governance.registry.ref_plan_actions
+    SET status     = 'TERMINE',
+        updated_by = current_user(),
+        updated_at = current_timestamp()
+    WHERE action_id = 'ACT-06';
+
+    UPDATE prod_governance.registry.ref_anomalies_registre
+    SET status        = 'CLOS',
+        analyst_notes = CONCAT(COALESCE(analyst_notes, ''), ' | Validé en comité C03 le 30/12/2026 (M. Moreau + RSSI) — preuves RLS/ABAC archivées.'),
+        updated_by    = current_user(),
+        updated_at    = current_timestamp()
+    WHERE anomaly_id = 'ANO-06';
+>
+
+**En résumé :** 
+
+On déploie et on teste → on met EN_VERIFICATION → le comité valide les preuves → on passe à CLOS / TERMINE.
